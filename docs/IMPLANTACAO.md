@@ -55,8 +55,8 @@ o Cloudflare Pages entrega o `index.html` para qualquer caminho.
 1. Supabase → **Authentication → URL Configuration**:
    - Site URL: o endereço do Pages (ex.: `https://pragmatic-gestao.pages.dev`, ou o domínio próprio);
    - Redirect URLs: o mesmo endereço com `/**` no fim. É para onde volta o link de redefinição de senha.
-2. Em `public/_headers`, troque `*.supabase.co` pelo endereço exato do projeto
-   (ex.: `https://abcd1234.supabase.co` e `wss://abcd1234.supabase.co`) e publique de novo.
+2. `public/_headers` já aponta para o projeto atual (`vuwozpkiwmezcquhdquu.supabase.co`).
+   Se um dia trocar de projeto, troque esse endereço e publique de novo.
 
 ## Cabeçalhos de segurança
 

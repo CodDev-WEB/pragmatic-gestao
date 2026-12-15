@@ -58,6 +58,25 @@ o Cloudflare Pages entrega o `index.html` para qualquer caminho.
 2. `public/_headers` já aponta para o projeto atual (`vuwozpkiwmezcquhdquu.supabase.co`).
    Se um dia trocar de projeto, troque esse endereço e publique de novo.
 
+## Publicação atual (sem Git)
+
+O site está em **https://pragmatic-gestao.pages.dev** (projeto `pragmatic-gestao`, envio direto, sem ligação com o GitHub).
+Como o envio de arquivos avulsos falhou com a chave usada, o build vai dentro de um `_worker.js`
+(modo avançado do Pages), gerado por `scripts/gerar-worker-pages.py`. Ele serve os arquivos do `dist`,
+aplica os cabeçalhos do bloco `/*` de `public/_headers`, devolve `index.html` para rotas do app e 404
+para arquivos que não existem. Para publicar uma versão nova:
+
+```bash
+VITE_SUPABASE_URL=https://vuwozpkiwmezcquhdquu.supabase.co VITE_SUPABASE_ANON_KEY=<chave anon> npm run build
+python3 scripts/gerar-worker-pages.py dist /tmp/_worker.js
+curl -X POST "https://api.cloudflare.com/client/v4/accounts/<conta>/pages/projects/pragmatic-gestao/deployments" \
+  -H "Authorization: Bearer <token com Cloudflare Pages: Edit>" \
+  -F 'manifest={}' -F 'branch=main' -F '_worker.js=@/tmp/_worker.js;type=application/javascript+module'
+```
+
+Com um token de API comum (Cloudflare Pages: Edit) também funciona o caminho padrão:
+`npx wrangler pages deploy dist --project-name pragmatic-gestao --branch main`.
+
 ## Cabeçalhos de segurança
 
 O arquivo `public/_headers` vai junto no build e o Cloudflare Pages o aplica a todas as respostas:

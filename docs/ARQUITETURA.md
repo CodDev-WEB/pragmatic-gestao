@@ -31,8 +31,8 @@ checagem explícita). A interface só esconde botões; ela não é a barreira de
 | 1 | Autenticação, layout, empresas, banco, gestão documental, upload/download, categorias, histórico | **Implementada** |
 | 2 | Validade, regras de renovação (A/B/C/D), tarefas automáticas, alertas, painel de vencimentos | **Implementada** |
 | 3 | Central de solicitações, portal do cliente, biblioteca do cliente, protocolos | **Implementada** |
-| 4 | Central de WhatsApp (manual + preparação da API oficial) | Próxima (proposta abaixo) |
-| 5 | Relatórios exportáveis (Excel/PDF), indicadores, automações complementares | Planejada |
+| 4 | Central de WhatsApp (somente envio manual) | **Implementada** |
+| 5 | Relatórios exportáveis (Excel/PDF), indicadores, automações complementares | Próxima (proposta abaixo) |
 
 ## Banco de dados (Fases 1 e 2)
 
@@ -137,29 +137,78 @@ Rodar duas vezes no mesmo dia não duplica nada (testado). Também pode ser exec
 - Equipe: menu **Solicitações** (fila com filtros), detalhe com conversa, notas internas e mudança de status,
   aba Solicitações no dossiê da empresa, indicadores e gráfico semanal no painel, protocolos na pesquisa global.
 
-## Fase 4 — proposta revisada (a aprovar antes de implementar)
+## Fase 4 — implementada (migration `…0005_fase4_whatsapp_manual.sql`)
 
-Decisões do cliente: **só envio manual** (sem API oficial da Meta nesta fase) e **link de documento válido por 24 horas**.
-Objetivo: distribuir documentos e avisos por WhatsApp **sem nunca declarar envio que não aconteceu**.
+Decisões do cliente: **só envio manual** (sem API oficial da Meta) e **link de documento com validade de 24 horas**.
+O sistema **nunca** declara envio que não aconteceu.
 
-- `whatsapp_templates`: modelos de mensagem com variáveis (`{empresa}`, `{documento}`, `{validade}`, `{protocolo}`, `{link}`).
-- `whatsapp_messages`: um registro por envio. Campos: empresa, contato, telefone (E.164), documento ou versão,
-  solicitação, texto final, quem preparou e quando.
-  - Status:
-    - `preparada`: o link wa.me foi aberto no WhatsApp Web; **nada foi enviado pelo sistema**;
-    - `confirmada_pelo_usuario`: alguém da equipe declarou que enviou (grava quem e quando);
-    - `descartada`.
-  - Não existem os status "enviada", "entregue" ou "lida": o sistema não tem como saber.
-- `document_share_links`, para o cliente baixar pelo link recebido:
-  - token aleatório e versão do documento;
-  - expira em **24 horas**;
-  - pode ser revogado e conta os acessos.
-  - A Edge Function `share` valida o token e devolve uma URL assinada de 60 s. Cada acesso é auditado.
-- Consentimento: `company_contacts.whatsapp_opt_in`, com data e origem (LGPD). Só aparecem como destinatários
-  os contatos com consentimento.
-- Telas:
-  - botão "Enviar por WhatsApp" no documento, na solicitação e no dossiê. Ele mostra uma prévia, abre o
-    WhatsApp Web e depois pergunta "Você enviou a mensagem?";
-  - Central de WhatsApp com o histórico, filtros e status;
-  - modelos editáveis em Configurações.
-- Fora do escopo: API oficial, envio automático, envio em lote.
+### Banco de dados
+- `company_contacts`: novos campos `whatsapp_consent_at`, `whatsapp_consent_source` e `whatsapp_consent_by`. O
+  trigger `company_contacts_consent` aplica as regras:
+  - autorizar exige número válido com DDD (`normalize_whatsapp` → E.164) e a origem do consentimento.
+    Quando é o próprio cliente que autoriza no portal, a origem é registrada automaticamente;
+  - trocar o número autorizado exige novo consentimento. Uma origem já registrada não pode ser reescrita.
+    Desautorizar apaga o consentimento, e a auditoria guarda o histórico;
+  - autorizações feitas antes da Fase 4 ficaram marcadas como "revisar origem".
+- `whatsapp_templates`: modelos com as variáveis `{contato} {empresa} {documento} {validade} {protocolo} {link}`.
+  Só o administrador altera.
+- `whatsapp_messages`: um registro por mensagem preparada. Status:
+  - `preparada`;
+  - `confirmada_pelo_usuario` (grava quem e quando);
+  - `descartada` (grava o motivo).
+  Não há "enviada", "entregue" nem "lida". O token do link não fica gravado: o texto guardado mostra só o início do endereço.
+- `document_share_links`:
+  - guarda só o hash SHA-256 do token (256 bits aleatórios);
+  - fica presa à versão enviada;
+  - expira em `whatsapp_link_hours` horas (padrão 24; ajustável de 1 a 72 em Configurações);
+  - pode ser revogada e conta os acessos.
+- Nenhuma dessas tabelas aceita gravação direta. Tudo passa por RPCs:
+  - `prepare_whatsapp_message` (só equipe):
+    - exige contato com consentimento;
+    - o documento, ou a solicitação, tem de ser da mesma empresa do contato, e a pessoa precisa poder ler o grupo dele;
+    - não gera link para documento restrito, arquivado ou sem arquivo;
+  - `confirm_whatsapp_message`: só a partir de `preparada`. Ao descartar, o link é cancelado. Ao confirmar
+    uma mensagem ligada a uma solicitação, grava uma nota interna nela;
+  - `revoke_share_link`;
+  - `consume_share_link`: executável **apenas** pela `service_role` (Edge Function). Valida o token,
+    a expiração e a revogação, bloqueia documentos que viraram restritos ou foram arquivados e audita o download.
+- Visão `v_whatsapp_messages`. A política de auditoria passou a incluir solicitações, mensagens e links.
+
+### Edge Function `share` (pública, `verify_jwt = false`)
+Recebe o token **no corpo do POST**, chama `consume_share_link` e devolve uma URL assinada de 60 s. A página
+`/d/:token` do app só pede o arquivo quando a pessoa clica em "Baixar documento". Assim a prévia de link do
+WhatsApp não conta como acesso.
+
+### Telas
+- Botão **Enviar por WhatsApp** no documento, na solicitação e no dossiê (aba WhatsApp). O fluxo:
+  1. Mostra uma prévia editável e abre o WhatsApp Web (`wa.me`) com o texto pronto.
+  2. Depois pergunta **"Você enviou a mensagem?"**: Sim, enviei / Não enviei / Decidir depois.
+- **Central de WhatsApp**: histórico com filtros, mensagens pendentes de confirmação, situação e acessos do link, e cancelamento do link.
+- **Configurações**: modelos de WhatsApp e validade do link.
+- **Contatos**: origem do consentimento obrigatória para a equipe; exibição da data e da origem.
+
+## Fase 5 — proposta (a aprovar antes de implementar)
+
+Relatórios exportáveis e indicadores. Nenhum dado é inventado: todo relatório vem das tabelas existentes e informa
+o filtro e a data/hora de geração.
+
+- **Relatórios**: cada um com filtros (empresa, grupo, responsável, período, situação) e exportação.
+  - Vencimentos por período: vencidos, a vencer em 7, 15 ou 30 dias, e sem validade cadastrada.
+  - Situação documental por empresa: dossiê de uma página com todos os documentos e validades.
+  - Tarefas e produtividade: concluídas por responsável, tempo médio de conclusão, atrasadas, não emitidas e o motivo.
+  - Solicitações: tempo médio de atendimento, abertas por situação, por canal (portal × equipe).
+  - Envios por WhatsApp: preparados × confirmados × descartados, e acessos aos links.
+  - Acessos e downloads (auditoria), para atender pedidos da LGPD.
+- **Formatos**:
+  - Excel (.xlsx), gerado no navegador com a biblioteca `exceljs`, para não depender de servidor;
+  - PDF com a identidade PRAGMATIC (cabeçalho, CNPJ, data de geração e paginação), gerado pela impressão do
+    navegador com uma folha de estilo própria, sem enviar dados a serviços externos.
+- **Banco**:
+  - funções `report_*` com `security_invoker`, para que cada relatório respeite as mesmas permissões de
+    grupo da tela;
+  - tabela `report_exports` (quem exportou, qual relatório, filtros e quando), para auditoria.
+  - Não há tabelas de dados novas.
+- **Automações complementares**, todas idempotentes como a rotina diária e todas opcionais em Configurações:
+  - resumo semanal por e-mail para cada responsável, se o envio de e-mail for ligado;
+  - alerta de solicitação parada há mais de N dias;
+  - lembrete de mensagem de WhatsApp preparada há mais de 24 h sem confirmação.

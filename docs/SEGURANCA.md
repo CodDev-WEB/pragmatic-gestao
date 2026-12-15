@@ -39,6 +39,14 @@ cliente sem acesso às tabelas, bucket privado, versões sem `UPDATE`/`DELETE`.
   - não escreve em solicitação encerrada nem de outra empresa;
   - tem limite de 20 solicitações por dia.
   - Testado em `supabase/tests/30_fase3_portal.sql`.
+- **WhatsApp (Fase 4)**:
+  - o sistema só abre o WhatsApp Web; o envio é declarado pela pessoa, com nome e hora, e nunca é presumido;
+  - só recebem mensagem contatos com consentimento (data, origem e autor imutáveis);
+  - o link de documento tem token de 256 bits, do qual só o hash fica gravado (nem a mensagem nem a auditoria
+    guardam o token); expira em 24 h, é revogável e audita cada acesso;
+  - `consume_share_link` só é executável pela `service_role`;
+  - documentos restritos ou arquivados nunca saem por link, nem depois de enviados.
+  - Testado em `supabase/tests/40_fase4_whatsapp.sql`.
 - **LGPD**: observações internas nunca saem do perfil equipe; vínculo cliente ↔ empresa exige registro da autorização.
 
 ## Checklist de implantação (obrigatório)
@@ -46,7 +54,9 @@ cliente sem acesso às tabelas, bucket privado, versões sem `UPDATE`/`DELETE`.
 - [ ] Supabase → Auth → **desativar cadastro público** (o 1º usuário criado vira administrador).
 - [ ] Criar o 1º usuário (admin) pelo painel do Supabase **antes** de divulgar a URL.
 - [ ] Confirmar que `pg_cron` está habilitado e o job `pragmatic-renewal-check` existe (`select * from cron.job`).
-- [ ] Publicar a Edge Function `admin-users` (`supabase functions deploy admin-users`).
+- [ ] Publicar as Edge Functions `admin-users` e `share` (`supabase functions deploy admin-users` e
+      `supabase functions deploy share --no-verify-jwt`). A `share` é pública por desenho: a segurança está no token.
+- [ ] Revisar os contatos marcados "Registrado antes da Fase 4 — revisar origem do consentimento".
 - [ ] Nunca colocar a `service_role` key no frontend nem no `.env.local`.
 - [ ] Ativar backups diários / PITR no plano do Supabase (rotina de backup).
 - [ ] Rodar `get_advisors` (segurança e performance) do Supabase após aplicar as migrations.

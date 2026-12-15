@@ -22,9 +22,12 @@ React 18 + TypeScript + Tailwind (Vite) · Supabase (PostgreSQL, Auth, Storage, 
    ```bash
    supabase db push
    ```
-2. Publique a função de criação de usuários:
+2. Publique as funções de criação de usuários e de links de documento:
    ```bash
    supabase functions deploy admin-users
+   ```
+   ```bash
+   supabase functions deploy share --no-verify-jwt
    ```
 3. Em Auth, **desative o cadastro público** e crie o primeiro usuário. Ele vira administrador automaticamente.
 4. Configure o frontend:
@@ -50,6 +53,11 @@ React 18 + TypeScript + Tailwind (Vite) · Supabase (PostgreSQL, Auth, Storage, 
   notas internas, status sincronizado com a tarefa de emissão.
 - **Portal do cliente** (Fase 3): situação documental, biblioteca para download (só a versão atual), solicitações e
   contatos autorizados. Funciona em celular.
+- **Central de WhatsApp** (Fase 4, envio manual):
+  - o sistema abre o WhatsApp Web com o texto pronto e registra quem declarou o envio;
+  - links de documento valem 24 h, podem ser cancelados e têm cada acesso auditado;
+  - modelos de mensagem são editáveis;
+  - só recebem mensagens contatos com consentimento.
 - **Notificações internas**, **pesquisa global**, **usuários e perfis**, **auditoria completa**, **configurações**.
 
 Testes de banco (regras, ataques de autorização e portal):

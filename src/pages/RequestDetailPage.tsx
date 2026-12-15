@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, MessageCircle } from 'lucide-react';
 import { supabase, unwrap } from '@/lib/supabase';
 import { Button, Card, ErrorBox, Field, InfoRow, Input, Modal, Select, Spinner, Textarea } from '@/components/ui';
 import { DocStatusBadge, RequestStatusBadge, TaskStatusBadge } from '@/components/StatusBadge';
 import { RequestThread } from '@/components/RequestThread';
+import { WhatsAppSendModal } from '@/components/WhatsAppSendModal';
+import { WhatsAppHistory } from '@/components/WhatsAppHistory';
 import { formatCnpj, formatDate, formatDateTime } from '@/lib/format';
 import { CLOSED_REQUEST_STATUSES, PRIORITY, REQUEST_STATUS } from '@/lib/labels';
 import { useStaff } from '@/lib/queries';
@@ -20,6 +22,7 @@ export default function RequestDetailPage() {
   const qc = useQueryClient();
   const staff = useStaff();
   const [statusModal, setStatusModal] = useState(false);
+  const [sending, setSending] = useState(false);
 
   const req = useQuery({
     queryKey: ['request', id],
@@ -57,13 +60,20 @@ export default function RequestDetailPage() {
           <Link to={`/empresas/${r.company_id}`} className="text-sm text-brand-700 hover:underline">{r.razao_social} · {formatCnpj(r.cnpj)}</Link>
           <div className="mt-2"><RequestStatusBadge status={r.status} /></div>
         </div>
-        <Button variant="secondary" onClick={() => setStatusModal(true)}>Atualizar situação</Button>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="secondary" onClick={() => setSending(true)}><MessageCircle className="h-4 w-4" /> Enviar por WhatsApp</Button>
+          <Button variant="secondary" onClick={() => setStatusModal(true)}>Atualizar situação</Button>
+        </div>
       </div>
       {update.error && <div className="mb-4"><ErrorBox error={update.error} /></div>}
 
       <div className="grid gap-6 xl:grid-cols-3">
         <Card className="xl:col-span-2" title="Conversa com o cliente">
           <RequestThread requestId={r.id} mode="staff" canWrite staff={staff.data} clientName={r.requester_role === 'cliente' ? r.requester_name : null} />
+          <div className="mt-6 border-t border-slate-100 pt-4">
+            <p className="mb-1 text-sm font-semibold text-slate-700">WhatsApp</p>
+            <WhatsAppHistory filter={{ requestId: r.id }} showCompany={false} emptyHint="Nenhuma mensagem desta solicitação foi preparada." />
+          </div>
         </Card>
         <div className="space-y-6">
           <Card title="Solicitação">
@@ -118,6 +128,8 @@ export default function RequestDetailPage() {
         </div>
       </div>
       {statusModal && <StatusModal request={r} onClose={() => setStatusModal(false)} />}
+      {sending && <WhatsAppSendModal onClose={() => setSending(false)}
+        ctx={{ companyId: r.company_id, companyName: r.razao_social, documentId: r.document_id, request: { id: r.id, protocol: r.protocol, label: r.document_label } }} />}
     </>
   );
 }

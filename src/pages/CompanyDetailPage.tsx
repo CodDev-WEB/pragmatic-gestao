@@ -1,7 +1,7 @@
-import { useMemo, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft, Pencil, Plus } from 'lucide-react';
+import { ArrowLeft, MessageCircle, Pencil, Plus } from 'lucide-react';
 import { supabase, unwrap } from '@/lib/supabase';
 import { Badge, Button, Card, EmptyState, ErrorBox, InfoRow, Spinner, Tabs } from '@/components/ui';
 import { DocStatusBadge, PriorityBadge, TaskStatusBadge } from '@/components/StatusBadge';
@@ -18,15 +18,20 @@ import { usePermissions } from '@/contexts/AuthContext';
 import type { Company, DocumentView, RequestView, TaskView } from '@/lib/types';
 import { RequestsTable } from './RequestsPage';
 import { NewRequestModal } from '@/components/NewRequestModal';
+import { WhatsAppSendModal } from '@/components/WhatsAppSendModal';
+import { WhatsAppHistory } from '@/components/WhatsAppHistory';
 
-type Tab = 'visao' | 'documentos' | 'certidoes' | 'licencas' | 'tarefas' | 'solicitacoes' | 'historico' | 'contatos' | 'config';
+type Tab = 'visao' | 'documentos' | 'certidoes' | 'licencas' | 'tarefas' | 'solicitacoes' | 'historico' | 'contatos' | 'whatsapp' | 'config';
 
 export default function CompanyDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { canManageCompanies, isAdmin } = usePermissions();
   const staff = useStaff();
-  const [tab, setTab] = useState<Tab>('visao');
+  const [params] = useSearchParams();
+  const [tab, setTab] = useState<Tab>((params.get('aba') as Tab) || 'visao');
+  const [sending, setSending] = useState(false);
+  useEffect(() => { const a = params.get('aba') as Tab | null; if (a) setTab(a); }, [params]);
   const [editing, setEditing] = useState(false);
   const [newDoc, setNewDoc] = useState(false);
 
@@ -80,6 +85,7 @@ export default function CompanyDetailPage() {
     { id: 'solicitacoes', label: 'Solicitações', count: requests.data?.filter((r) => !['documento_disponivel', 'concluida', 'nao_emitida'].includes(r.status)).length },
     { id: 'historico', label: 'Histórico' },
     { id: 'contatos', label: 'Contatos' },
+    { id: 'whatsapp', label: 'WhatsApp' },
     ...(isAdmin ? [{ id: 'config' as Tab, label: 'Acesso do cliente' }] : []),
   ];
 
@@ -170,9 +176,15 @@ export default function CompanyDetailPage() {
         )}
         {tab === 'historico' && <Card><AuditTimeline companyId={c.id} /></Card>}
         {tab === 'contatos' && <Card><ContactsPanel companyId={c.id} /></Card>}
+        {tab === 'whatsapp' && (
+          <Card title="Mensagens de WhatsApp" actions={<Button onClick={() => setSending(true)}><MessageCircle className="h-4 w-4" /> Nova mensagem</Button>}>
+            <WhatsAppHistory filter={{ companyId: c.id }} showCompany={false} emptyHint="Nenhuma mensagem preparada para esta empresa." />
+          </Card>
+        )}
         {tab === 'config' && isAdmin && <Card><CompanyAccessPanel companyId={c.id} /></Card>}
       </div>
 
+      {sending && <WhatsAppSendModal ctx={{ companyId: c.id, companyName: c.razao_social, purpose: 'livre' }} onClose={() => setSending(false)} />}
       {newRequest && <NewRequestModal mode="staff" companyId={c.id} onClose={() => setNewRequest(false)} onCreated={(rid) => navigate(`/solicitacoes/${rid}`)} />}
       {editing && <CompanyFormModal open company={c} onClose={() => setEditing(false)} />}
       {newDoc && <DocumentFormModal open companyId={c.id} onClose={() => setNewDoc(false)} onSaved={(docId) => navigate(`/documentos/${docId}`)} />}

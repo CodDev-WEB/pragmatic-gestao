@@ -1,4 +1,4 @@
-import type { AppRole, RequestStatus, CategoryGroup, ContractStatus, DocumentStatus, RenewalMode, TaskPriority, TaskStatus } from './types';
+import type { AppRole, RequestStatus, TemplatePurpose, WhatsAppStatus, CategoryGroup, ContractStatus, DocumentStatus, RenewalMode, TaskPriority, TaskStatus } from './types';
 
 export type Tone = 'green' | 'amber' | 'blue' | 'red' | 'slate' | 'violet' | 'orange';
 
@@ -75,6 +75,7 @@ export const TABLE_LABEL: Record<string, string> = {
   document_versions: 'Versão de arquivo', renewal_tasks: 'Tarefa', document_categories: 'Categoria',
   document_renewal_rules: 'Regra de renovação', profiles: 'Usuário', role_category_access: 'Permissão por perfil',
   system_settings: 'Configuração', document_requests: 'Solicitação',
+  whatsapp_messages: 'Mensagem de WhatsApp', whatsapp_templates: 'Modelo de WhatsApp', document_share_links: 'Link de documento',
 };
 
 export const ACTION_LABEL: Record<string, string> = {
@@ -106,3 +107,16 @@ export const CLIENT_DOC_STATUS: Record<DocumentStatus, { label: string; tone: To
   suspenso: { label: 'Suspenso', tone: 'slate' },
   dispensado: { label: 'Sem renovação', tone: 'slate' },
 };
+
+export const WHATSAPP_STATUS: Record<WhatsAppStatus, { label: string; tone: Tone; help: string }> = {
+  preparada: { label: 'Preparada (não confirmada)', tone: 'amber', help: 'O WhatsApp Web foi aberto com o texto pronto. O sistema não sabe se a mensagem foi enviada.' },
+  confirmada_pelo_usuario: { label: 'Envio confirmado pelo usuário', tone: 'green', help: 'Alguém da equipe declarou que enviou a mensagem. O sistema não verifica entrega nem leitura.' },
+  descartada: { label: 'Descartada', tone: 'slate', help: 'A mensagem não foi enviada. O link do documento, se havia, foi cancelado.' },
+};
+
+export const TEMPLATE_PURPOSE: Record<TemplatePurpose, string> = {
+  documento: 'Envio de documento', solicitacao: 'Solicitação', vencimento: 'Vencimento', livre: 'Livre',
+};
+
+/** Variáveis aceitas nos modelos de mensagem. */
+export const TEMPLATE_VARS = ['{contato}', '{empresa}', '{documento}', '{validade}', '{protocolo}', '{link}'];

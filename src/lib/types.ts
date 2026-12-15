@@ -31,6 +31,7 @@ export interface Company {
 export interface Contact {
   id: string; company_id: string; name: string; role_title: string | null; phone: string | null;
   whatsapp: string | null; email: string | null; is_primary: boolean; whatsapp_authorized: boolean; notes: string | null;
+  whatsapp_consent_at: string | null; whatsapp_consent_source: string | null; whatsapp_consent_by: string | null;
 }
 
 export interface Category {
@@ -145,3 +146,24 @@ export interface PortalDocument {
 }
 
 export interface RequestType { id: string; name: string; category_group: CategoryGroup }
+
+// ---------------------------------------------------------------- Fase 4: WhatsApp (manual)
+export type WhatsAppStatus = 'preparada' | 'confirmada_pelo_usuario' | 'descartada';
+export type TemplatePurpose = 'documento' | 'solicitacao' | 'vencimento' | 'livre';
+
+export interface WhatsAppTemplate {
+  id: string; name: string; purpose: TemplatePurpose; body: string; active: boolean; created_at: string; updated_at: string;
+}
+
+export interface WhatsAppMessageView {
+  id: string; company_id: string; contact_id: string | null; recipient_name: string; phone: string;
+  template_id: string | null; body: string; document_id: string | null; version_id: string | null; request_id: string | null;
+  status: WhatsAppStatus; prepared_by: string | null; prepared_at: string;
+  confirmed_by: string | null; confirmed_at: string | null; discarded_at: string | null; discard_reason: string | null;
+  razao_social: string; cnpj: string; document_title: string | null; request_protocol: string | null; template_name: string | null;
+  prepared_by_name: string | null; confirmed_by_name: string | null; discarded_by_name: string | null;
+  link_id: string | null; link_expires_at: string | null; link_revoked_at: string | null;
+  link_access_count: number | null; link_last_access_at: string | null;
+}
+
+export interface PreparedWhatsApp { message_id: string; phone: string; body: string; link_id: string | null; expires_at: string | null }

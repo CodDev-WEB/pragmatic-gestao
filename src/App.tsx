@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { useAuth } from './contexts/AuthContext';
 import { isConfigured } from './lib/supabase';
 import { AppLayout } from './components/layout/AppLayout';
@@ -18,9 +18,12 @@ import ClientPendingPage from './pages/ClientPendingPage';
 import RequestsPage from './pages/RequestsPage';
 import RequestDetailPage from './pages/RequestDetailPage';
 import PortalApp from './portal/PortalApp';
+import WhatsAppPage from './pages/WhatsAppPage';
+import SharePage from './pages/SharePage';
 
 export default function App() {
   const { session, profile, loading, profileError, reloadProfile, signOut } = useAuth();
+  const { pathname } = useLocation();
 
   if (!isConfigured) {
     return (
@@ -30,6 +33,8 @@ export default function App() {
       </div>
     );
   }
+  // Link de documento enviado por WhatsApp: público, não depende de login.
+  if (pathname.startsWith('/d/')) return <Routes><Route path="/d/:token" element={<SharePage />} /></Routes>;
   if (loading) return <Spinner />;
   if (!session) return <Routes><Route path="*" element={<LoginPage />} /></Routes>;
   if (!profile && profileError) {
@@ -62,6 +67,7 @@ export default function App() {
         <Route path="tarefas/:id" element={<TaskDetailPage />} />
         <Route path="solicitacoes" element={<RequestsPage />} />
         <Route path="solicitacoes/:id" element={<RequestDetailPage />} />
+        <Route path="whatsapp" element={<WhatsAppPage />} />
         {isAdmin && <Route path="usuarios" element={<UsersPage />} />}
         {isAdmin && <Route path="auditoria" element={<AuditPage />} />}
         {isAdmin && <Route path="configuracoes" element={<SettingsPage />} />}

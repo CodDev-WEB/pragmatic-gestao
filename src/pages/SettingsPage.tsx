@@ -4,11 +4,11 @@ import { Pencil, Plus } from 'lucide-react';
 import { supabase, unwrap } from '@/lib/supabase';
 import { Badge, Button, Card, ErrorBox, Field, Input, Modal, PageHeader, Select, Spinner, Tabs, Textarea } from '@/components/ui';
 import { useCategories, useRules, useStaff } from '@/lib/queries';
-import { GROUP_LABEL, MODE_HELP, MODE_LABEL, ROLE_LABEL } from '@/lib/labels';
+import { GROUP_LABEL, MODE_HELP, MODE_LABEL, ROLE_LABEL, TEMPLATE_PURPOSE, TEMPLATE_VARS } from '@/lib/labels';
 import { formatDateTime } from '@/lib/format';
-import type { AppRole, Category, CategoryGroup, RenewalMode, RenewalRule } from '@/lib/types';
+import type { AppRole, Category, CategoryGroup, RenewalMode, RenewalRule, TemplatePurpose, WhatsAppTemplate } from '@/lib/types';
 
-type Tab = 'categorias' | 'permissoes' | 'sistema';
+type Tab = 'categorias' | 'permissoes' | 'whatsapp' | 'sistema';
 
 export default function SettingsPage() {
   const [tab, setTab] = useState<Tab>('categorias');
@@ -18,11 +18,13 @@ export default function SettingsPage() {
       <Tabs value={tab} onChange={setTab} tabs={[
         { id: 'categorias', label: 'Categorias e regras de renovação' },
         { id: 'permissoes', label: 'Permissões por perfil' },
+        { id: 'whatsapp', label: 'Modelos de WhatsApp' },
         { id: 'sistema', label: 'Sistema e rotinas' },
       ]} />
       <div className="mt-6">
         {tab === 'categorias' && <CategoriesTab />}
         {tab === 'permissoes' && <PermissionsTab />}
+        {tab === 'whatsapp' && <TemplatesTab />}
         {tab === 'sistema' && <SystemTab />}
       </div>
     </>
@@ -235,6 +237,10 @@ function SystemTab() {
               <Input inputMode="numeric" defaultValue={String(get('max_file_mb') ?? 25)}
                 onBlur={(e) => { const n = Math.max(1, Math.min(25, Number(e.target.value) || 25)); save.mutate({ key: 'max_file_mb', value: n }); }} />
             </Field>
+            <Field label="Validade do link de documento enviado por WhatsApp (horas)" hint="De 1 a 72. Padrão: 24 horas.">
+              <Input inputMode="numeric" defaultValue={String(get('whatsapp_link_hours') ?? 24)}
+                onBlur={(e) => { const n = Math.max(1, Math.min(72, Number(e.target.value) || 24)); e.target.value = String(n); save.mutate({ key: 'whatsapp_link_hours', value: n }); }} />
+            </Field>
             <Field label="Retenção documental mínima (anos)">
               <Input inputMode="numeric" defaultValue={String(get('retention_years') ?? 10)}
                 onBlur={(e) => save.mutate({ key: 'retention_years', value: Math.max(1, Number(e.target.value) || 10) })} />
@@ -263,5 +269,68 @@ function SystemTab() {
         )}
       </Card>
     </div>
+  );
+}
+
+function TemplatesTab() {
+  const [editing, setEditing] = useState<WhatsAppTemplate | 'new' | null>(null);
+  const templates = useQuery({
+    queryKey: ['whatsapp-templates-all'],
+    queryFn: async () => unwrap(await supabase.from('whatsapp_templates').select('*').order('name')) as WhatsAppTemplate[],
+  });
+  return (
+    <Card title="Modelos de mensagem" actions={<Button onClick={() => setEditing('new')}><Plus className="h-4 w-4" /> Novo modelo</Button>}>
+      <p className="mb-4 text-xs text-slate-500">
+        Variáveis disponíveis: {TEMPLATE_VARS.join(' ')}. O texto {'{link}'} vira o link do documento, que vale pelo prazo configurado em "Sistema e rotinas".
+      </p>
+      {templates.isLoading ? <Spinner /> : templates.error ? <ErrorBox error={templates.error} /> : (
+        <ul className="grid gap-3 md:grid-cols-2">
+          {templates.data!.map((t) => (
+            <li key={t.id} className={`rounded-xl border border-slate-200 p-4 ${t.active ? '' : 'opacity-60'}`}>
+              <div className="flex items-start justify-between gap-2">
+                <div><p className="font-medium text-slate-800">{t.name}</p><p className="text-xs text-slate-500">{TEMPLATE_PURPOSE[t.purpose]}{!t.active && ' · inativo'}</p></div>
+                <Button variant="ghost" onClick={() => setEditing(t)}><Pencil className="h-4 w-4" /> Editar</Button>
+              </div>
+              <p className="mt-2 whitespace-pre-wrap rounded-lg bg-emerald-50/60 p-3 text-xs text-slate-700">{t.body}</p>
+            </li>
+          ))}
+        </ul>
+      )}
+      {editing && <TemplateModal template={editing === 'new' ? null : editing} onClose={() => setEditing(null)} />}
+    </Card>
+  );
+}
+
+function TemplateModal({ template, onClose }: { template: WhatsAppTemplate | null; onClose: () => void }) {
+  const qc = useQueryClient();
+  const [f, setF] = useState({ name: template?.name ?? '', purpose: template?.purpose ?? 'livre' as TemplatePurpose, body: template?.body ?? '', active: template?.active ?? true });
+  const unknownVars = (f.body.match(/\{[^}]*\}/g) ?? []).filter((v) => !TEMPLATE_VARS.includes(v));
+  const save = useMutation({
+    mutationFn: async () => {
+      const payload = { ...f, name: f.name.trim(), body: f.body.trim() };
+      if (template) unwrap(await supabase.from('whatsapp_templates').update(payload).eq('id', template.id));
+      else unwrap(await supabase.from('whatsapp_templates').insert(payload));
+    },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['whatsapp-templates-all'] }); qc.invalidateQueries({ queryKey: ['whatsapp-templates'] }); onClose(); },
+  });
+  const invalid = f.name.trim().length < 2 || !f.body.trim() || unknownVars.length > 0;
+  return (
+    <Modal open onClose={onClose} title={template ? 'Editar modelo' : 'Novo modelo'} size="lg"
+      footer={<><Button variant="secondary" onClick={onClose}>Cancelar</Button><Button disabled={invalid} loading={save.isPending} onClick={() => save.mutate()}>Salvar</Button></>}>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {save.error && <div className="sm:col-span-2"><ErrorBox error={save.error} /></div>}
+        <Field label="Nome" required><Input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field>
+        <Field label="Uso">
+          <Select value={f.purpose} onChange={(e) => setF({ ...f, purpose: e.target.value as TemplatePurpose })}>
+            {(Object.keys(TEMPLATE_PURPOSE) as TemplatePurpose[]).map((p) => <option key={p} value={p}>{TEMPLATE_PURPOSE[p]}</option>)}
+          </Select>
+        </Field>
+        <Field label="Texto" required className="sm:col-span-2" error={unknownVars.length ? `Variável desconhecida: ${unknownVars.join(', ')}` : undefined}
+          hint={`Use ${TEMPLATE_VARS.join(' ')}. *negrito* funciona no WhatsApp.`}>
+          <Textarea rows={8} maxLength={2000} value={f.body} onChange={(e) => setF({ ...f, body: e.target.value })} />
+        </Field>
+        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.active} onChange={(e) => setF({ ...f, active: e.target.checked })} /> Ativo</label>
+      </div>
+    </Modal>
   );
 }

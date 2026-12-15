@@ -23,8 +23,9 @@ export function isValidCnpj(v: string) {
   return calc(12) === Number(c[12]) && calc(13) === Number(c[13]);
 }
 
-export function formatPhone(v: string | null | undefined) {
+export function formatPhone(v: string | null | undefined): string {
   const d = onlyDigits(v);
+  if ((d.length === 12 || d.length === 13) && d.startsWith('55')) return `+55 ${formatPhone(d.slice(2))}`;
   if (d.length === 11) return d.replace(/(\d{2})(\d{5})(\d{4})/, '($1) $2-$3');
   if (d.length === 10) return d.replace(/(\d{2})(\d{4})(\d{4})/, '($1) $2-$3');
   return v ?? '';

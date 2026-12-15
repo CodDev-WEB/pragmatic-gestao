@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Archive, ArrowLeft, Download, ExternalLink, Eye, Pencil, Upload, ClipboardPlus, CheckCircle2, XCircle } from 'lucide-react';
+import { Archive, ArrowLeft, Download, ExternalLink, Eye, Pencil, Upload, ClipboardPlus, CheckCircle2, XCircle, MessageCircle } from 'lucide-react';
 import { supabase, unwrap } from '@/lib/supabase';
 import { openVersion } from '@/lib/files';
 import { Badge, Button, Card, ErrorBox, Field, InfoRow, Input, Modal, Spinner, Textarea } from '@/components/ui';
@@ -9,6 +9,8 @@ import { DocStatusBadge, TaskStatusBadge } from '@/components/StatusBadge';
 import { DocumentFormModal } from '@/components/DocumentFormModal';
 import { UploadVersionModal } from '@/components/UploadVersionModal';
 import { AuditTimeline } from '@/components/AuditTimeline';
+import { WhatsAppSendModal } from '@/components/WhatsAppSendModal';
+import { WhatsAppHistory } from '@/components/WhatsAppHistory';
 import { daysLabel, formatBytes, formatCnpj, formatDate, formatDateTime, todayISO } from '@/lib/format';
 import { GROUP_LABEL, MODE_HELP, MODE_LABEL } from '@/lib/labels';
 import { useStaff, useWritableGroups } from '@/lib/queries';
@@ -25,6 +27,7 @@ export default function DocumentDetailPage() {
   const [conditionModal, setConditionModal] = useState<null | boolean>(null);
   const [taskModal, setTaskModal] = useState(false);
   const [fileError, setFileError] = useState<string | null>(null);
+  const [sending, setSending] = useState(false);
 
   const doc = useQuery({
     queryKey: ['document', id],
@@ -78,6 +81,7 @@ export default function DocumentDetailPage() {
           {d.issuer_portal_url && (
             <a href={d.issuer_portal_url} target="_blank" rel="noopener noreferrer"><Button variant="secondary"><ExternalLink className="h-4 w-4" /> Portal do emissor</Button></a>
           )}
+          {!d.archived_at && <Button variant="secondary" onClick={() => setSending(true)}><MessageCircle className="h-4 w-4" /> Enviar por WhatsApp</Button>}
           {canWrite && !d.archived_at && <>
             <Button variant="secondary" onClick={() => setEditing(true)}><Pencil className="h-4 w-4" /> Editar</Button>
             {!openTask && <Button variant="secondary" onClick={() => setTaskModal(true)}><ClipboardPlus className="h-4 w-4" /> Criar tarefa</Button>}
@@ -161,6 +165,10 @@ export default function DocumentDetailPage() {
             )}
           </Card>
 
+          <Card title="WhatsApp">
+            <WhatsAppHistory filter={{ documentId: d.id }} showCompany={false} emptyHint="Nenhuma mensagem deste documento foi preparada." />
+          </Card>
+
           <Card title="Tarefas de renovação">
             {tasks.isLoading ? <Spinner /> : !tasks.data?.length ? <p className="text-sm text-slate-500">Nenhuma tarefa registrada.</p> : (
               <ul className="space-y-2">
@@ -196,6 +204,7 @@ export default function DocumentDetailPage() {
       {uploading && <UploadVersionModal open onClose={() => setUploading(false)} doc={d} />}
       {conditionModal !== null && <ConditionModal documentId={d.id} met={conditionModal} onClose={() => setConditionModal(null)} />}
       {taskModal && <ManualTaskModal doc={d} onClose={() => setTaskModal(false)} />}
+      {sending && <WhatsAppSendModal ctx={{ companyId: d.company_id, companyName: d.razao_social, documentId: d.id }} onClose={() => setSending(false)} />}
     </>
   );
 }

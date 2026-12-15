@@ -67,8 +67,8 @@ cliente sem acesso às tabelas, bucket privado, versões sem `UPDATE`/`DELETE`.
 - [ ] Nunca colocar a `service_role` key no frontend nem no `.env.local`.
 - [ ] Ativar backups diários / PITR no plano do Supabase (rotina de backup).
 - [ ] Rodar `get_advisors` (segurança e performance) do Supabase após aplicar as migrations.
-- [ ] Configurar no host do frontend os cabeçalhos `Content-Security-Policy`, `X-Frame-Options: DENY`
-      e `Referrer-Policy: strict-origin-when-cross-origin`.
+- [x] Cabeçalhos `Content-Security-Policy`, `X-Frame-Options: DENY` e `Referrer-Policy` no host do frontend:
+      ficam em `public/_headers` (Cloudflare Pages). Falta trocar `*.supabase.co` pelo endereço exato do projeto.
 
 ## Plugins de segurança (opcional)
 

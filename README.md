@@ -15,6 +15,8 @@ React 18 + TypeScript + Tailwind (Vite) · Supabase (PostgreSQL, Auth, Storage, 
 
 ## Como rodar
 
+Para publicar (Supabase em São Paulo + Cloudflare Pages), siga [docs/IMPLANTACAO.md](docs/IMPLANTACAO.md).
+
 1. Crie um projeto no Supabase e aplique as migrations, em ordem:
    ```bash
    supabase link --project-ref SEU_PROJECT_REF

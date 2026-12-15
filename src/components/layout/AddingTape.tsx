@@ -1,15 +1,16 @@
 /**
  * Bobina de uma calculadora de fita, usada só como ilustração na tela de login.
+ * Usa os tributos da reforma (CBS no lugar de PIS/COFINS, IBS no lugar de ICMS/ISS).
  * Os valores são ilustrativos (não são dados de cliente) e somam exatamente o total.
  * A animação roda uma vez; o estado final é o padrão (ver .tape-feed em index.css).
  */
 const LINES: { label: string; value: string; op: string }[] = [
-  { label: 'ISS', value: '3.250,00', op: '+' },
-  { label: 'PIS', value: '1.120,50', op: '+' },
-  { label: 'COFINS', value: '5.171,40', op: '+' },
+  { label: 'CBS', value: '4.410,00', op: '+' },
+  { label: 'IBS', value: '2.590,50', op: '+' },
   { label: 'IRPJ', value: '8.940,00', op: '+' },
   { label: 'CSLL', value: '3.218,40', op: '+' },
-  { label: '', value: '21.700,30', op: '*' },
+  { label: 'INSS', value: '3.120,00', op: '+' },
+  { label: '', value: '22.278,90', op: '*' },
 ];
 
 export function AddingTape() {

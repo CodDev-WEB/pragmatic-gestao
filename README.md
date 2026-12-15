@@ -7,7 +7,7 @@ Em vez de esperar o cliente pedir uma certidão, o sistema acompanha a validade,
 renovação no momento certo (respeitando a regra de cada órgão) e mantém o documento atualizado e versionado.
 
 **Estado atual:** Fases 1 e 2 (empresas, gestão documental, regras de renovação, tarefas automáticas, alertas,
-auditoria). Detalhes em [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md) , [`docs/SEGURANCA.md`](docs/SEGURANCA.md) e [`docs/UI.md`](docs/UI.md) (identidade visual e acessibilidade).
+auditoria). Detalhes em [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md), [`docs/SEGURANCA.md`](docs/SEGURANCA.md) e [`docs/UI.md`](docs/UI.md) (identidade visual e acessibilidade).
 
 ## Stack
 

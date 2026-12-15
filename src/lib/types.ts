@@ -106,5 +106,42 @@ export interface DashboardSummary {
   by_category: { name: string; total: number }[];
   top_pending_companies: { id: string; name: string; total: number }[];
   productivity: { name: string; done: number; open: number }[];
+  requests_open: number; requests_unassigned: number; requests_done_30d: number;
+  requests_by_week: { week: string; abertas: number; atendidas: number }[];
   last_job: { started_at: string; finished_at: string | null; result: Record<string, unknown> | null; error: string | null } | null;
 }
+
+export type RequestStatus =
+  | 'recebida' | 'documento_disponivel' | 'em_analise' | 'em_emissao'
+  | 'aguardando_regularizacao' | 'aguardando_cliente' | 'concluida' | 'nao_emitida';
+
+export interface DocumentRequest {
+  id: string; protocol: string; company_id: string; requested_by: string | null; channel: 'portal' | 'equipe';
+  category_id: string | null; other_description: string | null; client_notes: string | null;
+  status: RequestStatus; priority: TaskPriority; assignee_id: string | null; document_id: string | null;
+  task_id: string | null; due_date: string | null; closed_at: string | null; created_at: string; updated_at: string;
+}
+
+export interface RequestView extends DocumentRequest {
+  razao_social: string; cnpj: string; document_label: string; category_group: CategoryGroup | null;
+  assignee_name: string | null; requester_name: string | null; requester_role: AppRole | null; is_overdue: boolean;
+}
+
+export interface RequestMessage {
+  id: number; request_id: string; author_id: string | null; kind: 'mensagem' | 'sistema';
+  internal: boolean; body: string; created_at: string;
+}
+
+export interface PortalCompany {
+  id: string; razao_social: string; nome_fantasia: string | null; cnpj: string;
+  municipio: string | null; uf: string | null; contract_status: ContractStatus;
+}
+
+export interface PortalDocument {
+  id: string; title: string; category_name: string; category_group: CategoryGroup; issuer: string | null;
+  document_number: string | null; issue_date: string | null; expiry_date: string | null; status: DocumentStatus;
+  version_id: string; version_number: number; storage_path: string; file_name: string; mime_type: string | null;
+  size_bytes: number | null; updated_at: string;
+}
+
+export interface RequestType { id: string; name: string; category_group: CategoryGroup }

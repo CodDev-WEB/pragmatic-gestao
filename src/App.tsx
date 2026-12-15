@@ -15,9 +15,12 @@ import SettingsPage from './pages/SettingsPage';
 import UsersPage from './pages/UsersPage';
 import AuditPage from './pages/AuditPage';
 import ClientPendingPage from './pages/ClientPendingPage';
+import RequestsPage from './pages/RequestsPage';
+import RequestDetailPage from './pages/RequestDetailPage';
+import PortalApp from './portal/PortalApp';
 
 export default function App() {
-  const { session, profile, loading } = useAuth();
+  const { session, profile, loading, profileError, reloadProfile, signOut } = useAuth();
 
   if (!isConfigured) {
     return (
@@ -29,9 +32,21 @@ export default function App() {
   }
   if (loading) return <Spinner />;
   if (!session) return <Routes><Route path="*" element={<LoginPage />} /></Routes>;
+  if (!profile && profileError) {
+    return (
+      <div className="mx-auto max-w-md p-10 text-center text-sm text-slate-700">
+        <p className="font-semibold">Não foi possível carregar seu perfil.</p>
+        <p className="mt-1 text-slate-500">{profileError}</p>
+        <div className="mt-4 flex justify-center gap-2">
+          <button className="rounded-lg bg-brand-700 px-3 py-2 text-white" onClick={() => void reloadProfile()}>Tentar novamente</button>
+          <button className="rounded-lg border border-slate-300 px-3 py-2" onClick={() => void signOut()}>Sair</button>
+        </div>
+      </div>
+    );
+  }
   if (!profile) return <Spinner label="Carregando perfil…" />;
   if (!profile.active) return <ClientPendingPage inactive />;
-  if (profile.role === 'cliente') return <ClientPendingPage />;
+  if (profile.role === 'cliente') return <PortalApp />;
 
   const isAdmin = profile.role === 'admin';
   return (
@@ -45,6 +60,8 @@ export default function App() {
         <Route path="documentos/:id" element={<DocumentDetailPage />} />
         <Route path="tarefas" element={<TasksPage />} />
         <Route path="tarefas/:id" element={<TaskDetailPage />} />
+        <Route path="solicitacoes" element={<RequestsPage />} />
+        <Route path="solicitacoes/:id" element={<RequestDetailPage />} />
         {isAdmin && <Route path="usuarios" element={<UsersPage />} />}
         {isAdmin && <Route path="auditoria" element={<AuditPage />} />}
         {isAdmin && <Route path="configuracoes" element={<SettingsPage />} />}

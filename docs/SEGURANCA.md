@@ -32,6 +32,13 @@ cliente sem acesso às tabelas, bucket privado, versões sem `UPDATE`/`DELETE`.
 - **Perfis**: o próprio usuário não altera papel, e-mail nem situação; o sistema mantém sempre um admin ativo.
 - **Funções**: RPCs sensíveis revogadas de `anon`; `SECURITY DEFINER` sempre com `search_path` fixo.
 - **Auditoria**: trigger genérico grava só os campos alterados; rotinas aparecem como "Sistema".
+- **Portal do cliente (Fase 3)**:
+  - o cliente não lê nenhuma tabela interna; só usa RPCs filtradas por `is_company_client()`;
+  - não vê notas internas, documentos restritos ou ocultos, nem versões antigas no storage;
+  - não altera status: o trigger de guarda exige o contexto confiável das RPCs;
+  - não escreve em solicitação encerrada nem de outra empresa;
+  - tem limite de 20 solicitações por dia.
+  - Testado em `supabase/tests/30_fase3_portal.sql`.
 - **LGPD**: observações internas nunca saem do perfil equipe; vínculo cliente ↔ empresa exige registro da autorização.
 
 ## Checklist de implantação (obrigatório)

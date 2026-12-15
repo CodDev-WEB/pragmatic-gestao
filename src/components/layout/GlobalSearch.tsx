@@ -1,16 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Building2, FileText, ListChecks, Search } from 'lucide-react';
+import { Building2, FileText, Inbox, ListChecks, Search } from 'lucide-react';
 import { supabase, unwrap } from '@/lib/supabase';
 import { formatCnpj, formatDate } from '@/lib/format';
-import { DocStatusBadge, TaskStatusBadge } from '../StatusBadge';
-import type { DocumentStatus, TaskStatus } from '@/lib/types';
+import { DocStatusBadge, RequestStatusBadge, TaskStatusBadge } from '../StatusBadge';
+import type { DocumentStatus, RequestStatus, TaskStatus } from '@/lib/types';
 
 interface Results {
   companies?: { id: string; razao_social: string; nome_fantasia: string | null; cnpj: string; responsavel_nome: string | null }[];
   documents?: { id: string; title: string; category_name: string; razao_social: string; status: DocumentStatus; expiry_date: string | null }[];
   tasks?: { id: string; document_title: string; razao_social: string; status: TaskStatus; due_date: string }[];
+  requests?: { id: string; protocol: string; document_label: string; razao_social: string; status: RequestStatus; created_at: string }[];
 }
 
 export function GlobalSearch() {
@@ -34,7 +35,7 @@ export function GlobalSearch() {
   });
 
   const go = (path: string) => { setOpen(false); setQ(''); navigate(path); };
-  const empty = data && !data.companies?.length && !data.documents?.length && !data.tasks?.length;
+  const empty = data && !data.companies?.length && !data.documents?.length && !data.tasks?.length && !data.requests?.length;
 
   return (
     <div ref={ref} className="relative w-full max-w-xl">
@@ -43,7 +44,7 @@ export function GlobalSearch() {
         value={q}
         onChange={(e) => { setQ(e.target.value); setOpen(true); }}
         onFocus={() => setOpen(true)}
-        placeholder="Pesquisar empresa, CNPJ, documento, responsável…"
+        placeholder="Pesquisar empresa, CNPJ, documento, protocolo…"
         className="w-full rounded-lg border border-slate-200 bg-slate-50 py-2 pl-9 pr-3 text-sm focus:border-brand-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-100"
         aria-label="Pesquisa global"
       />
@@ -65,6 +66,14 @@ export function GlobalSearch() {
               {data.documents.map((d) => (
                 <Item key={d.id} onClick={() => go(`/documentos/${d.id}`)} primary={d.title}
                   secondary={`${d.razao_social} · validade ${formatDate(d.expiry_date)}`} right={<DocStatusBadge status={d.status} />} />
+              ))}
+            </Group>
+          )}
+          {!!data?.requests?.length && (
+            <Group icon={<Inbox className="h-3.5 w-3.5" />} title="Solicitações">
+              {data.requests.map((r) => (
+                <Item key={r.id} onClick={() => go(`/solicitacoes/${r.id}`)} primary={`${r.protocol} · ${r.document_label}`}
+                  secondary={r.razao_social} right={<RequestStatusBadge status={r.status} />} />
               ))}
             </Group>
           )}

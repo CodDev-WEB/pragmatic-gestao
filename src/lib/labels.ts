@@ -1,4 +1,4 @@
-import type { AppRole, CategoryGroup, ContractStatus, DocumentStatus, RenewalMode, TaskPriority, TaskStatus } from './types';
+import type { AppRole, RequestStatus, CategoryGroup, ContractStatus, DocumentStatus, RenewalMode, TaskPriority, TaskStatus } from './types';
 
 export type Tone = 'green' | 'amber' | 'blue' | 'red' | 'slate' | 'violet' | 'orange';
 
@@ -74,9 +74,35 @@ export const TABLE_LABEL: Record<string, string> = {
   companies: 'Empresa', company_contacts: 'Contato', company_users: 'Acesso de cliente', documents: 'Documento',
   document_versions: 'Versão de arquivo', renewal_tasks: 'Tarefa', document_categories: 'Categoria',
   document_renewal_rules: 'Regra de renovação', profiles: 'Usuário', role_category_access: 'Permissão por perfil',
-  system_settings: 'Configuração',
+  system_settings: 'Configuração', document_requests: 'Solicitação',
 };
 
 export const ACTION_LABEL: Record<string, string> = {
   INSERT: 'Criação', UPDATE: 'Alteração', DELETE: 'Exclusão', DOWNLOAD: 'Download', VIEW: 'Visualização',
+};
+
+export const REQUEST_STATUS: Record<RequestStatus, { label: string; tone: Tone }> = {
+  recebida: { label: 'Solicitação recebida', tone: 'blue' },
+  documento_disponivel: { label: 'Documento disponível', tone: 'green' },
+  em_analise: { label: 'Em análise', tone: 'amber' },
+  em_emissao: { label: 'Em emissão', tone: 'blue' },
+  aguardando_regularizacao: { label: 'Aguardando regularização', tone: 'violet' },
+  aguardando_cliente: { label: 'Aguardando cliente', tone: 'orange' },
+  concluida: { label: 'Concluída', tone: 'green' },
+  nao_emitida: { label: 'Não foi possível emitir', tone: 'red' },
+};
+export const CLOSED_REQUEST_STATUSES: RequestStatus[] = ['documento_disponivel', 'concluida', 'nao_emitida'];
+export const OPEN_REQUEST_STATUSES: RequestStatus[] = ['recebida', 'em_analise', 'em_emissao', 'aguardando_regularizacao', 'aguardando_cliente'];
+
+/** Situação do documento em linguagem de cliente (sem termos internos). */
+export const CLIENT_DOC_STATUS: Record<DocumentStatus, { label: string; tone: Tone }> = {
+  valido: { label: 'Válido', tone: 'green' },
+  proximo_vencimento: { label: 'Vence em breve', tone: 'amber' },
+  renovacao_programada: { label: 'Válido · renovação em andamento', tone: 'blue' },
+  aguardando_emissao: { label: 'Vencido · renovação em andamento', tone: 'orange' },
+  aguardando_regularizacao: { label: 'Renovação aguardando regularização', tone: 'violet' },
+  vencido: { label: 'Vencido', tone: 'red' },
+  renovado: { label: 'Renovado', tone: 'green' },
+  suspenso: { label: 'Suspenso', tone: 'slate' },
+  dispensado: { label: 'Sem renovação', tone: 'slate' },
 };

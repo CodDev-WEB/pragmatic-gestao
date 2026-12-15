@@ -46,6 +46,16 @@ React 18 + TypeScript + Tailwind (Vite) · Supabase (PostgreSQL, Auth, Storage, 
 - **Documentos e certidões**: upload versionado (nada é sobrescrito), filtros, visualização e download com URL assinada.
 - **Regras de renovação A/B/C/D**: globais por categoria e individuais por documento.
 - **Central de tarefas**: criadas automaticamente pela rotina diária, roteiro de execução, conclusão ao anexar o documento.
+- **Central de solicitações** (Fase 3): protocolo `PRG-AAAA-000001`, fila com responsável e prazo, conversa com
+  notas internas, status sincronizado com a tarefa de emissão.
+- **Portal do cliente** (Fase 3): situação documental, biblioteca para download (só a versão atual), solicitações e
+  contatos autorizados. Funciona em celular.
 - **Notificações internas**, **pesquisa global**, **usuários e perfis**, **auditoria completa**, **configurações**.
+
+Testes de banco (regras, ataques de autorização e portal):
+
+```bash
+PGHOST=/tmp PGPORT=5433 PGUSER=postgres ./supabase/tests/run.sh
+```
 
 Não há dados fictícios: empresas de demonstração, se criadas, recebem o selo "Demonstração".

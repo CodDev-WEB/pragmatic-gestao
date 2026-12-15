@@ -15,9 +15,11 @@ import { daysLabel, formatCnpj, formatDate, formatPhone } from '@/lib/format';
 import { CONTRACT_LABEL } from '@/lib/labels';
 import { useStaff } from '@/lib/queries';
 import { usePermissions } from '@/contexts/AuthContext';
-import type { Company, DocumentView, TaskView } from '@/lib/types';
+import type { Company, DocumentView, RequestView, TaskView } from '@/lib/types';
+import { RequestsTable } from './RequestsPage';
+import { NewRequestModal } from '@/components/NewRequestModal';
 
-type Tab = 'visao' | 'documentos' | 'certidoes' | 'licencas' | 'tarefas' | 'historico' | 'contatos' | 'config';
+type Tab = 'visao' | 'documentos' | 'certidoes' | 'licencas' | 'tarefas' | 'solicitacoes' | 'historico' | 'contatos' | 'config';
 
 export default function CompanyDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -41,6 +43,12 @@ export default function CompanyDetailPage() {
     queryKey: ['tasks', 'company', id],
     queryFn: async () => unwrap(await supabase.from('v_tasks').select('*').eq('company_id', id!).order('created_at', { ascending: false }).limit(100)) as TaskView[],
   });
+
+  const requests = useQuery({
+    queryKey: ['requests', 'company', id],
+    queryFn: async () => unwrap(await supabase.from('v_requests').select('*').eq('company_id', id!).order('created_at', { ascending: false }).limit(100)) as RequestView[],
+  });
+  const [newRequest, setNewRequest] = useState(false);
 
   const stats = useMemo(() => {
     const rows = docs.data ?? [];
@@ -69,6 +77,7 @@ export default function CompanyDetailPage() {
     { id: 'certidoes', label: 'Certidões', count: certificates.length },
     { id: 'licencas', label: 'Licenças e alvarás', count: licenses.length },
     { id: 'tarefas', label: 'Tarefas', count: openTasks.length },
+    { id: 'solicitacoes', label: 'Solicitações', count: requests.data?.filter((r) => !['documento_disponivel', 'concluida', 'nao_emitida'].includes(r.status)).length },
     { id: 'historico', label: 'Histórico' },
     { id: 'contatos', label: 'Contatos' },
     ...(isAdmin ? [{ id: 'config' as Tab, label: 'Acesso do cliente' }] : []),
@@ -154,11 +163,17 @@ export default function CompanyDetailPage() {
         {tab === 'tarefas' && (
           <Card>{tasks.isLoading ? <Spinner /> : !tasks.data?.length ? <EmptyState title="Nenhuma tarefa para esta empresa" /> : <TaskList tasks={tasks.data} />}</Card>
         )}
+        {tab === 'solicitacoes' && (
+          <Card actions={<Button onClick={() => setNewRequest(true)}><Plus className="h-4 w-4" /> Registrar solicitação</Button>} title="Solicitações da empresa">
+            {requests.isLoading ? <Spinner /> : !requests.data?.length ? <EmptyState title="Nenhuma solicitação" /> : <RequestsTable rows={requests.data} showCompany={false} />}
+          </Card>
+        )}
         {tab === 'historico' && <Card><AuditTimeline companyId={c.id} /></Card>}
         {tab === 'contatos' && <Card><ContactsPanel companyId={c.id} /></Card>}
         {tab === 'config' && isAdmin && <Card><CompanyAccessPanel companyId={c.id} /></Card>}
       </div>
 
+      {newRequest && <NewRequestModal mode="staff" companyId={c.id} onClose={() => setNewRequest(false)} onCreated={(rid) => navigate(`/solicitacoes/${rid}`)} />}
       {editing && <CompanyFormModal open company={c} onClose={() => setEditing(false)} />}
       {newDoc && <DocumentFormModal open companyId={c.id} onClose={() => setNewDoc(false)} onSaved={(docId) => navigate(`/documentos/${docId}`)} />}
     </>

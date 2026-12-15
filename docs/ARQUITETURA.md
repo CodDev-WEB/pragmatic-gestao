@@ -30,8 +30,8 @@ checagem explícita). A interface só esconde botões; ela não é a barreira de
 |------|--------|----------|
 | 1 | Autenticação, layout, empresas, banco, gestão documental, upload/download, categorias, histórico | **Implementada** |
 | 2 | Validade, regras de renovação (A/B/C/D), tarefas automáticas, alertas, painel de vencimentos | **Implementada** |
-| 3 | Central de solicitações, portal do cliente, biblioteca do cliente, protocolos | Próxima (ver abaixo) |
-| 4 | Central de WhatsApp (manual + preparação da API oficial) | Planejada |
+| 3 | Central de solicitações, portal do cliente, biblioteca do cliente, protocolos | **Implementada** |
+| 4 | Central de WhatsApp (manual + preparação da API oficial) | Próxima (proposta abaixo) |
 | 5 | Relatórios exportáveis (Excel/PDF), indicadores, automações complementares | Planejada |
 
 ## Banco de dados (Fases 1 e 2)
@@ -93,13 +93,74 @@ Rodar duas vezes no mesmo dia não duplica nada (testado). Também pode ser exec
    arquiva a v1, atualiza a validade e conclui a tarefa na mesma transação.
 4. O painel e o dossiê da empresa passam a mostrar "Válido". *(Portal do cliente: Fase 3.)*
 
-## Fase 3 — proposta (a aprovar antes de implementar)
+## Fase 3 — implementada (migration `…0004_fase3_solicitacoes_portal.sql`)
 
-- `document_requests` (protocolo sequencial `PRG-AAAA-000001`, empresa, tipo de documento, status, responsável).
-- `request_messages` (comentários cliente ↔ equipe; flag `internal` para notas que o cliente não vê).
-- Visões `portal_companies` / `portal_documents`, que expõem ao cliente só colunas seguras
-  (sem `internal_notes`, `notes` nem documentos `restricted` ou com `client_visible = false`),
-  filtradas por `is_company_client()`.
-- Política de leitura no storage para clientes: só arquivos da versão **atual** de documentos visíveis da sua empresa.
-- RPC `create_document_request`: se existir documento válido, a solicitação já é marcada como "Documento disponível".
-  Senão, cria uma tarefa manual e notifica o responsável interno.
+### Banco de dados
+- Enum `request_status`: recebida, documento_disponivel, em_analise, em_emissao, aguardando_regularizacao,
+  aguardando_cliente, concluida, nao_emitida.
+- `document_requests`: protocolo sequencial `PRG-AAAA-000001`, empresa, canal (`portal` | `equipe`), categoria ou
+  descrição livre ("Outro"), observações do cliente, status, prioridade, responsável, prazo, vínculo com documento
+  e tarefa, data de encerramento. É auditada.
+- `request_messages`: conversa cliente ↔ equipe. `internal = true` marca notas que o cliente nunca vê.
+  `kind = 'sistema'` marca as mudanças de status registradas automaticamente.
+- Trigger de guarda: status e vínculos só mudam pelas RPCs (contexto confiável). Um `UPDATE` direto não altera esses campos.
+
+### Regras
+- `create_document_request` (cliente ou equipe), com limite de 20 solicitações por dia para cada cliente:
+  - se a empresa já tem documento **válido, visível e com arquivo** → status "Documento disponível" na hora;
+  - senão, cria o documento (se faltar) e uma **tarefa manual** de prioridade alta, ou reaproveita a tarefa aberta.
+    Assim não há tarefa duplicada. Se a tarefa aguarda condição, a solicitação fica "Aguardando regularização";
+  - a equipe é notificada.
+- A tarefa vinculada move a solicitação automaticamente (`sync_requests_from_task`):
+  - em andamento → "Em emissão";
+  - aguardando condição ou pagamento → "Aguardando regularização";
+  - concluída (com nova versão anexada) → "Concluída";
+  - não emitida ou cancelada → volta para análise, com nota interna.
+- `update_request_status` (só equipe):
+  - "Não emitida", "Aguardando cliente" e "Aguardando regularização" exigem mensagem ao cliente;
+  - "Documento disponível" exige arquivo visível.
+- Quando o cliente responde uma solicitação em "Aguardando cliente", ela volta para "Em análise" e a equipe é avisada.
+
+### Portal do cliente
+- O cliente só lê o que vem de RPCs que filtram por `is_company_client()`:
+  - `portal_companies`;
+  - `portal_documents`: só a versão atual, `client_visible`, não restrito e não arquivado; sem observações internas;
+  - `portal_request_types`.
+- Storage: o cliente lê **apenas o arquivo da versão atual** de documentos visíveis da sua empresa. Cada
+  download é auditado (`log_file_access`).
+- Telas:
+  - **Início**: resumo, últimas atualizações, vencimentos, solicitações e avisos;
+  - **Documentos**: biblioteca com busca e download;
+  - **Solicitações**: abertura, protocolo e conversa;
+  - **Contatos autorizados**.
+  - O seletor de empresa aparece para quem acessa mais de uma empresa.
+- Equipe: menu **Solicitações** (fila com filtros), detalhe com conversa, notas internas e mudança de status,
+  aba Solicitações no dossiê da empresa, indicadores e gráfico semanal no painel, protocolos na pesquisa global.
+
+## Fase 4 — proposta (a aprovar antes de implementar)
+
+Objetivo: distribuir documentos e avisos por WhatsApp **sem nunca declarar envio que não aconteceu**.
+
+- `whatsapp_templates`: modelos de mensagem com variáveis (`{empresa}`, `{documento}`, `{validade}`, `{protocolo}`).
+  Inclui o nome do template aprovado na Meta, para uso futuro com a API oficial.
+- `whatsapp_messages`: um registro por envio.
+  - Campos: empresa, contato, telefone (E.164), documento ou versão, solicitação, texto final, canal
+    (`manual_web` | `api_oficial`), status e identificador da Meta.
+  - Status no modo manual:
+    - `preparada`: o link wa.me foi aberto, **nada foi enviado**;
+    - `confirmada_pelo_usuario`: alguém da equipe declarou que enviou.
+  - Status da API oficial: `enviada` / `entregue` / `lida` / `falhou`, gravados **só** por webhook.
+- Link de documento para WhatsApp: os 60 s atuais não bastam para o destinatário abrir o link. Proposta:
+  - tabela `document_share_links` (token aleatório, versão, expiração configurável — padrão 72 h —, revogação,
+    contador de acessos);
+  - uma Edge Function `share` que valida o token e devolve uma URL assinada curta;
+  - cada acesso é auditado.
+- Consentimento: `company_contacts.whatsapp_opt_in` com data e origem (LGPD).
+- Preparação da API oficial:
+  - Edge Function `whatsapp-webhook` (verificação de assinatura `X-Hub-Signature-256`);
+  - segredos só em `supabase secrets`;
+  - a API fica desligada por padrão em `system_settings`.
+- Telas:
+  - "Enviar por WhatsApp" no documento, na solicitação e no dossiê;
+  - Central de WhatsApp com o histórico e o status real;
+  - modelos editáveis em Configurações.

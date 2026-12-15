@@ -80,6 +80,9 @@ export default function DashboardPage() {
         <StatCard label="Renovações pendentes" value={s.tasks_open} tone="blue" onClick={() => navigate('/tarefas')} />
         <StatCard label="Tarefas atrasadas" value={s.tasks_overdue} tone={s.tasks_overdue ? 'red' : 'slate'} onClick={() => navigate('/tarefas?atrasadas=1')} />
         <StatCard label="Renovações concluídas (30 dias)" value={s.tasks_done_30d} tone="green" />
+        <StatCard label="Solicitações em aberto" value={s.requests_open} tone={s.requests_open ? 'blue' : 'slate'}
+          hint={s.requests_unassigned ? `${s.requests_unassigned} sem responsável` : undefined} onClick={() => navigate('/solicitacoes')} />
+        <StatCard label="Solicitações atendidas (30 dias)" value={s.requests_done_30d} tone="green" onClick={() => navigate('/solicitacoes?status=')} />
       </div>
 
       <div className="mt-6 grid gap-6 xl:grid-cols-3">
@@ -164,6 +167,23 @@ export default function DashboardPage() {
                   <YAxis type="category" dataKey="name" width={130} tick={{ fontSize: 11 }} />
                   <Tooltip />
                   <Bar dataKey="total" name="Documentos" fill="#264b7a" radius={[0, 4, 4, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          )}
+        </Card>
+
+        <Card title="Solicitações por semana">
+          {s.requests_by_week.every((w) => !w.abertas && !w.atendidas) ? <EmptyState title="Nenhuma solicitação nas últimas 8 semanas" /> : (
+            <div className="h-64">
+              <ResponsiveContainer>
+                <BarChart data={s.requests_by_week}>
+                  <CartesianGrid vertical={false} stroke="#f1f5f9" />
+                  <XAxis dataKey="week" tick={{ fontSize: 11 }} />
+                  <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
+                  <Tooltip />
+                  <Bar dataKey="abertas" name="Abertas" fill="#0284c7" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="atendidas" name="Atendidas" fill="#059669" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>

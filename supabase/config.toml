@@ -1,0 +1,13 @@
+# Configuração mínima para o Supabase CLI (supabase start / supabase db push).
+project_id = "pragmatic-gestao"
+
+[auth]
+site_url = "http://localhost:5173"
+enable_signup = false
+
+[functions.admin-users]
+verify_jwt = true
+
+# Link de documento enviado por WhatsApp: acessado por quem não tem login.
+[functions.share]
+verify_jwt = false

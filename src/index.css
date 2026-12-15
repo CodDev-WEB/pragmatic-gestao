@@ -1,0 +1,110 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* -----------------------------------------------------------------------------
+   Tokens semânticos (contraste medido pela fórmula WCAG de luminância relativa).
+   --ink 15,9:1 · --ink-muted 4,76:1 · --control 3,51:1 (borda de campo/botão) · --line decorativa
+   ----------------------------------------------------------------------------- */
+:root {
+  /* Espelham src/design-system/tokens.json (contraste medido, WCAG) */
+  --ink: #121a21;      /* text.primary 17,6:1 */
+  --ink-muted: #5f6a76;/* text.tertiary 5,51:1 */
+  --control: #7d8894;  /* border.strong 3,61:1 */
+  --line: #e1e6eb;     /* border.default */
+  --surface: #ffffff;
+  --canvas: #ffffff;
+  --focus: #2d5f82;
+  --navy: #022135;
+  --gold: #dcb484;
+  --good: #047857;
+  --warn: #92400e;
+  --critical: #b91c1c;
+  --header-h: 3.5rem;
+  color-scheme: light;
+}
+
+@layer base {
+  html {
+    font-feature-settings: 'cv11', 'ss01', 'ss03';
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-text-size-adjust: 100%;
+    /* O cabeçalho fixo nunca cobre o item focado ou a âncora (WCAG 2.2 focus-not-obscured) */
+    scroll-padding-top: calc(var(--header-h) + 1rem);
+  }
+  body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    background: var(--canvas);
+    color: var(--ink);
+  }
+  #root { min-height: 100vh; min-height: 100dvh; }
+
+  /* Foco sempre visível no teclado, mesmo em elementos sem anel próprio */
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  :focus:not(:focus-visible) { outline: none; }
+
+  /* Toque: sem atraso de 300 ms */
+  a, button, label, summary, select, input, textarea, [role='button'], [role='tab'] { touch-action: manipulation; }
+
+  h1, h2, h3 { text-wrap: balance; }
+  table, .tabular { font-variant-numeric: tabular-nums; }
+
+  /* iPhone não dá zoom em campos com 16px; no desktop voltam a 14px */
+  input:not([type='checkbox']):not([type='radio']), select, textarea { font-size: 1rem; }
+  @media (min-width: 640px) {
+    input:not([type='checkbox']):not([type='radio']), select, textarea { font-size: 0.875rem; }
+  }
+
+  input[type='checkbox'], input[type='radio'] { width: 1.125rem; height: 1.125rem; accent-color: #022135; }
+}
+
+@layer utilities {
+  .wrap-anywhere { overflow-wrap: anywhere; }
+}
+
+/* Entradas suaves; respeitam quem pediu menos movimento */
+@keyframes pg-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pg-pop-in { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes pg-slide-in { from { transform: translateX(-100%); } to { transform: none; } }
+.animate-fade-in { animation: pg-fade-in 160ms ease-out both; }
+.animate-pop-in { animation: pg-pop-in 200ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.animate-slide-in { animation: pg-slide-in 220ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Bobina da calculadora (tela de login): imprime, para 5 s, o papel sai por cima e recomeça.
+   Com movimento reduzido não há animação e a fita aparece completa (estado padrão). */
+@keyframes tape-feed {
+  0.00% { transform: translateY(210px); }
+  2.20% { transform: translateY(180px); }
+  5.49% { transform: translateY(180px); }
+  7.69% { transform: translateY(150px); }
+  10.99% { transform: translateY(150px); }
+  13.19% { transform: translateY(120px); }
+  16.48% { transform: translateY(120px); }
+  18.68% { transform: translateY(90px); }
+  21.98% { transform: translateY(90px); }
+  24.18% { transform: translateY(60px); }
+  27.47% { transform: translateY(60px); }
+  29.67% { transform: translateY(30px); }
+  32.97% { transform: translateY(30px); }
+  35.16% { transform: translateY(0px); }
+  93.41% { transform: translateY(0); animation-timing-function: cubic-bezier(0.4, 0, 1, 1); }
+  100% { transform: translateY(-304px); }
+}
+.tape-feed {
+  animation: tape-feed 9.1s cubic-bezier(0.2, 0, 0, 1) 0.6s infinite backwards;
+}
+.tape-paused .tape-feed { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .tape-feed { animation-name: none !important; }
+}

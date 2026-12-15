@@ -58,6 +58,9 @@ React 18 + TypeScript + Tailwind (Vite) · Supabase (PostgreSQL, Auth, Storage, 
   - links de documento valem 24 h, podem ser cancelados e têm cada acesso auditado;
   - modelos de mensagem são editáveis;
   - só recebem mensagens contatos com consentimento.
+- **Relatórios** (Fase 5): vencimentos, situação por empresa, produtividade, solicitações, WhatsApp e acessos
+  (LGPD). Exportação em Excel e PDF, com registro de cada exportação.
+- **Automações complementares** (Fase 5): avisos de solicitação parada e de WhatsApp sem confirmação.
 - **Notificações internas**, **pesquisa global**, **usuários e perfis**, **auditoria completa**, **configurações**.
 
 Testes de banco (regras, ataques de autorização e portal):

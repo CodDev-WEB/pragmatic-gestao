@@ -47,13 +47,20 @@ cliente sem acesso às tabelas, bucket privado, versões sem `UPDATE`/`DELETE`.
   - `consume_share_link` só é executável pela `service_role`;
   - documentos restritos ou arquivados nunca saem por link, nem depois de enviados.
   - Testado em `supabase/tests/40_fase4_whatsapp.sql`.
+- **Relatórios (Fase 5)**:
+  - as funções `report_*` respeitam a RLS de quem consulta;
+  - "Acessos e downloads" é restrito ao administrador, no banco e na tela;
+  - toda exportação é registrada antes de o arquivo ser gerado, e o registro é imutável;
+  - os arquivos são gerados no navegador, sem serviços externos e sem dependências novas;
+  - textos no Excel nunca viram fórmula.
+  - Testado em `supabase/tests/50_fase5_relatorios.sql`.
 - **LGPD**: observações internas nunca saem do perfil equipe; vínculo cliente ↔ empresa exige registro da autorização.
 
 ## Checklist de implantação (obrigatório)
 
 - [ ] Supabase → Auth → **desativar cadastro público** (o 1º usuário criado vira administrador).
 - [ ] Criar o 1º usuário (admin) pelo painel do Supabase **antes** de divulgar a URL.
-- [ ] Confirmar que `pg_cron` está habilitado e o job `pragmatic-renewal-check` existe (`select * from cron.job`).
+- [ ] Confirmar que `pg_cron` está habilitado e os jobs `pragmatic-renewal-check` e `pragmatic-automations` existem (`select * from cron.job`).
 - [ ] Publicar as Edge Functions `admin-users` e `share` (`supabase functions deploy admin-users` e
       `supabase functions deploy share --no-verify-jwt`). A `share` é pública por desenho: a segurança está no token.
 - [ ] Revisar os contatos marcados "Registrado antes da Fase 4 — revisar origem do consentimento".

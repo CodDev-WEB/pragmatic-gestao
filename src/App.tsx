@@ -19,6 +19,7 @@ import RequestsPage from './pages/RequestsPage';
 import RequestDetailPage from './pages/RequestDetailPage';
 import PortalApp from './portal/PortalApp';
 import WhatsAppPage from './pages/WhatsAppPage';
+import ReportsPage from './pages/ReportsPage';
 import SharePage from './pages/SharePage';
 
 export default function App() {
@@ -68,6 +69,7 @@ export default function App() {
         <Route path="solicitacoes" element={<RequestsPage />} />
         <Route path="solicitacoes/:id" element={<RequestDetailPage />} />
         <Route path="whatsapp" element={<WhatsAppPage />} />
+        <Route path="relatorios" element={<ReportsPage />} />
         {isAdmin && <Route path="usuarios" element={<UsersPage />} />}
         {isAdmin && <Route path="auditoria" element={<AuditPage />} />}
         {isAdmin && <Route path="configuracoes" element={<SettingsPage />} />}

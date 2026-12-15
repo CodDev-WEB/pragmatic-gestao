@@ -211,7 +211,7 @@ function SystemTab() {
   });
   const runs = useQuery({
     queryKey: ['job-runs'],
-    queryFn: async () => unwrap(await supabase.from('job_runs').select('*').order('started_at', { ascending: false }).limit(15)) as { id: number; started_at: string; finished_at: string | null; triggered_by: string | null; result: Record<string, unknown> | null; error: string | null }[],
+    queryFn: async () => unwrap(await supabase.from('job_runs').select('*').eq('job', 'renewal_check').order('started_at', { ascending: false }).limit(15)) as { id: number; started_at: string; finished_at: string | null; triggered_by: string | null; result: Record<string, unknown> | null; error: string | null }[],
   });
   const save = useMutation({
     mutationFn: async ({ key, value }: { key: string; value: unknown }) => unwrap(await supabase.from('system_settings').update({ value }).eq('key', key)),
@@ -268,7 +268,60 @@ function SystemTab() {
           </ul>
         )}
       </Card>
+      <AutomationsCard get={get} save={(key, value) => save.mutate({ key, value })} />
     </div>
+  );
+}
+
+function AutomationsCard({ get, save }: { get: (k: string) => unknown; save: (key: string, value: unknown) => void }) {
+  const qc = useQueryClient();
+  const runs = useQuery({
+    queryKey: ['job-runs', 'automations'],
+    queryFn: async () => unwrap(await supabase.from('job_runs').select('*').eq('job', 'automations').order('started_at', { ascending: false }).limit(10)) as
+      { id: number; started_at: string; triggered_by: string | null; result: { stalled_request_notifications?: number; whatsapp_pending_notifications?: number } | null; error: string | null }[],
+  });
+  const run = useMutation({
+    mutationFn: async () => unwrap(await supabase.rpc('run_complementary_automations')),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['job-runs', 'automations'] }); qc.invalidateQueries({ queryKey: ['notifications'] }); },
+  });
+  return (
+    <Card title="Automações complementares" className="xl:col-span-2"
+      actions={<Button variant="secondary" loading={run.isPending} onClick={() => run.mutate()}>Executar agora</Button>}>
+      <p className="mb-3 text-xs text-slate-500">
+        Executadas todos os dias às 06:15 (horário de Brasília). Geram apenas avisos internos no sino de notificações, sem e-mail nem WhatsApp, e não repetem o mesmo aviso.
+      </p>
+      {run.error && <ErrorBox error={run.error} />}
+      <div className="grid gap-6 lg:grid-cols-2">
+        <div className="space-y-4">
+          <label className="flex items-start justify-between gap-3 text-sm">
+            <span>Avisar sobre solicitações paradas<span className="block text-xs text-slate-500">Para o responsável ou, sem responsável, para a equipe de atendimento.</span></span>
+            <input type="checkbox" checked={get('automation_stalled_requests') === true} onChange={(e) => save('automation_stalled_requests', e.target.checked)} />
+          </label>
+          <Field label="Considerar parada após (dias sem mensagem ou alteração)" hint="De 1 a 60.">
+            <Input inputMode="numeric" defaultValue={String(get('automation_stalled_request_days') ?? 5)}
+              onBlur={(e) => { const n = Math.max(1, Math.min(60, Number(e.target.value) || 5)); e.target.value = String(n); save('automation_stalled_request_days', n); }} />
+          </Field>
+          <label className="flex items-start justify-between gap-3 text-sm">
+            <span>Lembrar WhatsApp sem confirmação<span className="block text-xs text-slate-500">Para quem preparou a mensagem, após 24 horas.</span></span>
+            <input type="checkbox" checked={get('automation_whatsapp_pending') === true} onChange={(e) => save('automation_whatsapp_pending', e.target.checked)} />
+          </label>
+          <p className="text-xs text-slate-400">Resumo semanal por e-mail: depende da integração de e-mail, ainda não disponível.</p>
+        </div>
+        <div>
+          {runs.isLoading ? <Spinner /> : !runs.data?.length ? <p className="text-sm text-slate-500">Nenhuma execução registrada.</p> : (
+            <ul className="divide-y divide-slate-100 text-sm">
+              {runs.data.map((r) => (
+                <li key={r.id} className="flex items-center justify-between gap-2 py-2">
+                  <span>{formatDateTime(r.started_at)} <span className="text-xs text-slate-400">· {r.triggered_by ? 'manual' : 'agendada'}</span></span>
+                  <span className="text-xs text-slate-600">{r.error ? <span className="text-red-600">{r.error}</span> : r.result
+                    ? `${r.result.stalled_request_notifications ?? 0} aviso(s) de parada · ${r.result.whatsapp_pending_notifications ?? 0} lembrete(s) de WhatsApp` : 'em execução'}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
+    </Card>
   );
 }
 

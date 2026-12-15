@@ -32,7 +32,7 @@ checagem explícita). A interface só esconde botões; ela não é a barreira de
 | 2 | Validade, regras de renovação (A/B/C/D), tarefas automáticas, alertas, painel de vencimentos | **Implementada** |
 | 3 | Central de solicitações, portal do cliente, biblioteca do cliente, protocolos | **Implementada** |
 | 4 | Central de WhatsApp (somente envio manual) | **Implementada** |
-| 5 | Relatórios exportáveis (Excel/PDF), indicadores, automações complementares | Próxima (proposta abaixo) |
+| 5 | Relatórios exportáveis (Excel/PDF), indicadores, automações complementares | **Implementada** |
 
 ## Banco de dados (Fases 1 e 2)
 
@@ -187,28 +187,36 @@ WhatsApp não conta como acesso.
 - **Configurações**: modelos de WhatsApp e validade do link.
 - **Contatos**: origem do consentimento obrigatória para a equipe; exibição da data e da origem.
 
-## Fase 5 — proposta (a aprovar antes de implementar)
+## Fase 5 — implementada (migration `…0006_fase5_relatorios_automacoes.sql`)
 
-Relatórios exportáveis e indicadores. Nenhum dado é inventado: todo relatório vem das tabelas existentes e informa
-o filtro e a data/hora de geração.
+### Relatórios (menu Relatórios)
+Os relatórios só leem dados existentes. Cada um mostra os filtros aplicados e a data/hora de geração, em horário de Brasília.
 
-- **Relatórios**: cada um com filtros (empresa, grupo, responsável, período, situação) e exportação.
-  - Vencimentos por período: vencidos, a vencer em 7, 15 ou 30 dias, e sem validade cadastrada.
-  - Situação documental por empresa: dossiê de uma página com todos os documentos e validades.
-  - Tarefas e produtividade: concluídas por responsável, tempo médio de conclusão, atrasadas, não emitidas e o motivo.
-  - Solicitações: tempo médio de atendimento, abertas por situação, por canal (portal × equipe).
-  - Envios por WhatsApp: preparados × confirmados × descartados, e acessos aos links.
-  - Acessos e downloads (auditoria), para atender pedidos da LGPD.
-- **Formatos**:
-  - Excel (.xlsx), gerado no navegador com a biblioteca `exceljs`, para não depender de servidor;
-  - PDF com a identidade PRAGMATIC (cabeçalho, CNPJ, data de geração e paginação), gerado pela impressão do
-    navegador com uma folha de estilo própria, sem enviar dados a serviços externos.
-- **Banco**:
-  - funções `report_*` com `security_invoker`, para que cada relatório respeite as mesmas permissões de
-    grupo da tela;
-  - tabela `report_exports` (quem exportou, qual relatório, filtros e quando), para auditoria.
-  - Não há tabelas de dados novas.
-- **Automações complementares**, todas idempotentes como a rotina diária e todas opcionais em Configurações:
-  - resumo semanal por e-mail para cada responsável, se o envio de e-mail for ligado;
-  - alerta de solicitação parada há mais de N dias;
-  - lembrete de mensagem de WhatsApp preparada há mais de 24 h sem confirmação.
+| Relatório | Fonte | Quem vê |
+|---|---|---|
+| Vencimentos (vencidos, até 7/15/30/60/90 dias, sem validade) | `v_documents` | Equipe, por grupo |
+| Situação documental da empresa (dossiê) | `v_documents` | Equipe, por grupo |
+| Tarefas e produtividade por responsável | `report_productivity` | Equipe, por grupo |
+| Solicitações (lista + tempo médio de atendimento) | `v_requests` + `report_requests_summary` | Equipe |
+| Envios por WhatsApp | `report_whatsapp_summary` | Equipe, por grupo |
+| Acessos e downloads (LGPD) | `audit_logs` | Administrador |
+
+- As funções `report_*` são `SECURITY INVOKER`: cada pessoa vê nos relatórios o mesmo que vê nas telas.
+- **Excel**: gerador próprio (`src/lib/export/xlsx.ts`), sem dependências. A biblioteca `exceljs` foi avaliada e
+  descartada porque traz dependências com vulnerabilidades conhecidas (o `npm audit` continua com 0).
+  - O arquivo tem cabeçalho congelado e filtro automático; números e percentuais saem como valores numéricos.
+  - Textos nunca viram fórmula: `=...` é gravado como texto.
+- **PDF**: janela de impressão com a identidade PRAGMATIC (cabeçalho, filtros, data, "Página X de Y") e
+  "Salvar como PDF". Nenhum dado é enviado a serviço externo.
+- **Registro**: `log_report_export` grava cada exportação (relatório, formato, filtros, linhas, quem e quando)
+  **antes** de gerar o arquivo. Se o registro falhar, não há exportação. A tabela `report_exports` não aceita
+  alteração nem exclusão. O administrador vê "Exportações recentes"; o restante da equipe vê só as próprias.
+
+### Automações complementares (Configurações → Sistema e rotinas)
+`run_complementary_automations()`, agendada no pg_cron (`pragmatic-automations`) todos os dias às 06:15 de
+Brasília. Também pode ser executada manualmente.
+- **Solicitação parada**: sem mensagem nem alteração há N dias (padrão 5). O aviso vai para o responsável ou,
+  se não houver, para a equipe. Repete no máximo uma vez a cada N dias parados.
+- **WhatsApp sem confirmação**: mensagem preparada há mais de 24 h. Um lembrete por mensagem para quem a preparou.
+- As duas são idempotentes (`dedup_key`), podem ser ligadas ou desligadas, e cada execução fica em `job_runs`.
+- O resumo semanal por e-mail **não** foi feito: depende de uma integração de e-mail que ainda não existe.

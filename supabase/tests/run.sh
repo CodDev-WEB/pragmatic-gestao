@@ -16,4 +16,5 @@ psql -v ON_ERROR_STOP=1 -d "$DB" -f tests/10_regras_negocio.sql
 psql -v ON_ERROR_STOP=1 -d "$DB" -f tests/20_ataques_autorizacao.sql
 psql -v ON_ERROR_STOP=1 -d "$DB" -f tests/30_fase3_portal.sql
 psql -v ON_ERROR_STOP=1 -d "$DB" -f tests/40_fase4_whatsapp.sql
+psql -v ON_ERROR_STOP=1 -d "$DB" -f tests/50_fase5_relatorios.sql
 echo "Todos os testes passaram."

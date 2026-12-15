@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 import { clsx } from 'clsx';
-import { Building2, ClipboardList, Inbox, FileText, History, LayoutDashboard, LogOut, Menu, MessageCircle, Settings, ShieldCheck, Users, X } from 'lucide-react';
+import { BarChart3, Building2, ClipboardList, Inbox, FileText, History, LayoutDashboard, LogOut, Menu, MessageCircle, Settings, ShieldCheck, Users, X } from 'lucide-react';
 import { useAuth, usePermissions } from '@/contexts/AuthContext';
 import { ROLE_LABEL } from '@/lib/labels';
 import { GlobalSearch } from './GlobalSearch';
@@ -20,6 +20,7 @@ export function AppLayout() {
     { to: '/tarefas', label: 'Central de tarefas', icon: ClipboardList },
     { to: '/solicitacoes', label: 'Solicitações', icon: Inbox },
     { to: '/whatsapp', label: 'WhatsApp', icon: MessageCircle },
+    { to: '/relatorios', label: 'Relatórios', icon: BarChart3 },
     ...(isAdmin ? [
       { to: '/usuarios', label: 'Usuários', icon: Users },
       { to: '/auditoria', label: 'Auditoria', icon: History },

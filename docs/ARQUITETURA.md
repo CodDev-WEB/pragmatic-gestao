@@ -137,30 +137,29 @@ Rodar duas vezes no mesmo dia não duplica nada (testado). Também pode ser exec
 - Equipe: menu **Solicitações** (fila com filtros), detalhe com conversa, notas internas e mudança de status,
   aba Solicitações no dossiê da empresa, indicadores e gráfico semanal no painel, protocolos na pesquisa global.
 
-## Fase 4 — proposta (a aprovar antes de implementar)
+## Fase 4 — proposta revisada (a aprovar antes de implementar)
 
+Decisões do cliente: **só envio manual** (sem API oficial da Meta nesta fase) e **link de documento válido por 24 horas**.
 Objetivo: distribuir documentos e avisos por WhatsApp **sem nunca declarar envio que não aconteceu**.
 
-- `whatsapp_templates`: modelos de mensagem com variáveis (`{empresa}`, `{documento}`, `{validade}`, `{protocolo}`).
-  Inclui o nome do template aprovado na Meta, para uso futuro com a API oficial.
-- `whatsapp_messages`: um registro por envio.
-  - Campos: empresa, contato, telefone (E.164), documento ou versão, solicitação, texto final, canal
-    (`manual_web` | `api_oficial`), status e identificador da Meta.
-  - Status no modo manual:
-    - `preparada`: o link wa.me foi aberto, **nada foi enviado**;
-    - `confirmada_pelo_usuario`: alguém da equipe declarou que enviou.
-  - Status da API oficial: `enviada` / `entregue` / `lida` / `falhou`, gravados **só** por webhook.
-- Link de documento para WhatsApp: os 60 s atuais não bastam para o destinatário abrir o link. Proposta:
-  - tabela `document_share_links` (token aleatório, versão, expiração configurável — padrão 72 h —, revogação,
-    contador de acessos);
-  - uma Edge Function `share` que valida o token e devolve uma URL assinada curta;
-  - cada acesso é auditado.
-- Consentimento: `company_contacts.whatsapp_opt_in` com data e origem (LGPD).
-- Preparação da API oficial:
-  - Edge Function `whatsapp-webhook` (verificação de assinatura `X-Hub-Signature-256`);
-  - segredos só em `supabase secrets`;
-  - a API fica desligada por padrão em `system_settings`.
+- `whatsapp_templates`: modelos de mensagem com variáveis (`{empresa}`, `{documento}`, `{validade}`, `{protocolo}`, `{link}`).
+- `whatsapp_messages`: um registro por envio. Campos: empresa, contato, telefone (E.164), documento ou versão,
+  solicitação, texto final, quem preparou e quando.
+  - Status:
+    - `preparada`: o link wa.me foi aberto no WhatsApp Web; **nada foi enviado pelo sistema**;
+    - `confirmada_pelo_usuario`: alguém da equipe declarou que enviou (grava quem e quando);
+    - `descartada`.
+  - Não existem os status "enviada", "entregue" ou "lida": o sistema não tem como saber.
+- `document_share_links`, para o cliente baixar pelo link recebido:
+  - token aleatório e versão do documento;
+  - expira em **24 horas**;
+  - pode ser revogado e conta os acessos.
+  - A Edge Function `share` valida o token e devolve uma URL assinada de 60 s. Cada acesso é auditado.
+- Consentimento: `company_contacts.whatsapp_opt_in`, com data e origem (LGPD). Só aparecem como destinatários
+  os contatos com consentimento.
 - Telas:
-  - "Enviar por WhatsApp" no documento, na solicitação e no dossiê;
-  - Central de WhatsApp com o histórico e o status real;
+  - botão "Enviar por WhatsApp" no documento, na solicitação e no dossiê. Ele mostra uma prévia, abre o
+    WhatsApp Web e depois pergunta "Você enviou a mensagem?";
+  - Central de WhatsApp com o histórico, filtros e status;
   - modelos editáveis em Configurações.
+- Fora do escopo: API oficial, envio automático, envio em lote.

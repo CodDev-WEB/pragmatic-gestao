@@ -1,0 +1,82 @@
+import type { AppRole, CategoryGroup, ContractStatus, DocumentStatus, RenewalMode, TaskPriority, TaskStatus } from './types';
+
+export type Tone = 'green' | 'amber' | 'blue' | 'red' | 'slate' | 'violet' | 'orange';
+
+export const ROLE_LABEL: Record<AppRole, string> = {
+  admin: 'Administrador', contabil: 'Contábil', fiscal: 'Fiscal', legalizacao: 'Legalização',
+  atendimento: 'Atendimento', cliente: 'Cliente',
+};
+
+export const GROUP_LABEL: Record<CategoryGroup, string> = {
+  societario: 'Societários', fiscal: 'Fiscais', municipal: 'Municipais',
+  profissional: 'Profissionais', contabil: 'Contábeis', outros: 'Outros',
+};
+
+export const MODE_LABEL: Record<RenewalMode, string> = {
+  antecipada: 'A · Renovação antecipada',
+  apos_vencimento: 'B · Renovação após vencimento',
+  condicional: 'C · Renovação condicional',
+  sem_renovacao: 'D · Controle sem renovação automática',
+};
+
+export const MODE_HELP: Record<RenewalMode, string> = {
+  antecipada: 'Cria a tarefa de renovação X dias antes do vencimento.',
+  apos_vencimento: 'Bloqueia a emissão antecipada; a tarefa é criada no dia seguinte ao vencimento.',
+  condicional: 'A tarefa só é liberada quando a condição (pagamento, regularização, autorização) for atendida.',
+  sem_renovacao: 'Apenas acompanha a validade e alerta o responsável.',
+};
+
+export const DOC_STATUS: Record<DocumentStatus, { label: string; tone: Tone }> = {
+  valido: { label: 'Válido', tone: 'green' },
+  proximo_vencimento: { label: 'Próximo do vencimento', tone: 'amber' },
+  renovacao_programada: { label: 'Renovação programada', tone: 'blue' },
+  aguardando_emissao: { label: 'Aguardando emissão', tone: 'orange' },
+  aguardando_regularizacao: { label: 'Aguardando regularização', tone: 'violet' },
+  vencido: { label: 'Vencido', tone: 'red' },
+  renovado: { label: 'Renovado', tone: 'green' },
+  suspenso: { label: 'Suspenso', tone: 'slate' },
+  dispensado: { label: 'Dispensado de renovação', tone: 'slate' },
+};
+
+export const TASK_STATUS: Record<TaskStatus, { label: string; tone: Tone }> = {
+  pendente: { label: 'Pendente', tone: 'amber' },
+  aguardando_condicao: { label: 'Aguardando condição', tone: 'violet' },
+  em_andamento: { label: 'Em andamento', tone: 'blue' },
+  aguardando_cliente: { label: 'Aguardando cliente', tone: 'orange' },
+  aguardando_orgao: { label: 'Aguardando órgão público', tone: 'orange' },
+  aguardando_pagamento: { label: 'Aguardando pagamento', tone: 'violet' },
+  concluida: { label: 'Concluída', tone: 'green' },
+  nao_emitida: { label: 'Não foi possível emitir', tone: 'red' },
+  cancelada: { label: 'Cancelada', tone: 'slate' },
+};
+
+export const OPEN_TASK_STATUSES: TaskStatus[] = [
+  'pendente', 'aguardando_condicao', 'em_andamento', 'aguardando_cliente', 'aguardando_orgao', 'aguardando_pagamento',
+];
+
+export const PRIORITY: Record<TaskPriority, { label: string; tone: Tone }> = {
+  baixa: { label: 'Baixa', tone: 'slate' },
+  media: { label: 'Média', tone: 'blue' },
+  alta: { label: 'Alta', tone: 'amber' },
+  urgente: { label: 'Urgente', tone: 'red' },
+};
+
+export const CONTRACT_LABEL: Record<ContractStatus, string> = {
+  ativo: 'Ativo', suspenso: 'Suspenso', encerrado: 'Encerrado',
+};
+
+export const UFS = ['AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG','PA','PB','PR','PE','PI','RJ','RN','RS','RO','RR','SC','SP','SE','TO'];
+
+export const REGIMES = ['Simples Nacional', 'MEI', 'Lucro Presumido', 'Lucro Real', 'Lucro Arbitrado', 'Imune / Isenta'];
+export const PORTES = ['MEI', 'Microempresa (ME)', 'Empresa de Pequeno Porte (EPP)', 'Demais'];
+
+export const TABLE_LABEL: Record<string, string> = {
+  companies: 'Empresa', company_contacts: 'Contato', company_users: 'Acesso de cliente', documents: 'Documento',
+  document_versions: 'Versão de arquivo', renewal_tasks: 'Tarefa', document_categories: 'Categoria',
+  document_renewal_rules: 'Regra de renovação', profiles: 'Usuário', role_category_access: 'Permissão por perfil',
+  system_settings: 'Configuração',
+};
+
+export const ACTION_LABEL: Record<string, string> = {
+  INSERT: 'Criação', UPDATE: 'Alteração', DELETE: 'Exclusão', DOWNLOAD: 'Download', VIEW: 'Visualização',
+};

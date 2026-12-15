@@ -1,0 +1,9 @@
+# Configuração mínima para o Supabase CLI (supabase start / supabase db push).
+project_id = "pragmatic-gestao"
+
+[auth]
+site_url = "http://localhost:5173"
+enable_signup = false
+
+[functions.admin-users]
+verify_jwt = true

@@ -1,1 +1,51 @@
-# pragmatic-gestao
+# PRAGMATIC Gestão
+
+Plataforma de gestão documental, controle preventivo de certidões e atendimento contábil da
+**PRAGMATIC – Contabilidade, Perícia e Auditoria**.
+
+Em vez de esperar o cliente pedir uma certidão, o sistema acompanha a validade, cria a tarefa de
+renovação no momento certo (respeitando a regra de cada órgão) e mantém o documento atualizado e versionado.
+
+**Estado atual:** Fases 1 e 2 (empresas, gestão documental, regras de renovação, tarefas automáticas, alertas,
+auditoria). Detalhes em [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md) e [`docs/SEGURANCA.md`](docs/SEGURANCA.md).
+
+## Stack
+
+React 18 + TypeScript + Tailwind (Vite) · Supabase (PostgreSQL, Auth, Storage, RLS, Edge Functions, pg_cron).
+
+## Como rodar
+
+1. Crie um projeto no Supabase e aplique as migrations, em ordem:
+   ```bash
+   supabase link --project-ref SEU_PROJECT_REF
+   ```
+   ```bash
+   supabase db push
+   ```
+2. Publique a função de criação de usuários:
+   ```bash
+   supabase functions deploy admin-users
+   ```
+3. Em Auth, **desative o cadastro público** e crie o primeiro usuário. Ele vira administrador automaticamente.
+4. Configure o frontend:
+   ```bash
+   cp .env.example .env.local
+   ```
+   Preencha `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` e depois rode:
+   ```bash
+   npm install
+   ```
+   ```bash
+   npm run dev
+   ```
+
+## Módulos implementados
+
+- **Painel**: indicadores, alertas prioritários, próximas renovações, gráficos por situação, categoria, empresa e produtividade.
+- **Empresas**: cadastro completo (CNPJ validado, sócios, CNAEs, responsável interno), busca, dossiê com abas.
+- **Documentos e certidões**: upload versionado (nada é sobrescrito), filtros, visualização e download com URL assinada.
+- **Regras de renovação A/B/C/D**: globais por categoria e individuais por documento.
+- **Central de tarefas**: criadas automaticamente pela rotina diária, roteiro de execução, conclusão ao anexar o documento.
+- **Notificações internas**, **pesquisa global**, **usuários e perfis**, **auditoria completa**, **configurações**.
+
+Não há dados fictícios: empresas de demonstração, se criadas, recebem o selo "Demonstração".

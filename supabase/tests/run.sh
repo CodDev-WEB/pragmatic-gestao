@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Testes de banco num PostgreSQL 15+ local e descartável (sem Supabase).
+# Uso: PGHOST=/tmp PGPORT=5432 PGUSER=postgres ./supabase/tests/run.sh
+# Os stubs simulam o mínimo de auth.* e storage.* do Supabase.
+# Qualquer "VULNERAVEL" ou "NAO FALHOU" na saída indica regressão.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+DB=pragmatic_test
+dropdb --if-exists "$DB" && createdb "$DB"
+psql -q -v ON_ERROR_STOP=1 -d "$DB" -f tests/00_stubs_supabase.sql
+for f in migrations/*.sql; do psql -q -v ON_ERROR_STOP=1 -d "$DB" -f "$f" 2>&1 | grep -v NOTICE || true; done
+psql -v ON_ERROR_STOP=1 -d "$DB" -f tests/10_regras_negocio.sql
+psql -v ON_ERROR_STOP=1 -d "$DB" -f tests/20_ataques_autorizacao.sql
+echo "Todos os testes passaram."

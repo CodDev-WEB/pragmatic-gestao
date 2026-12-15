@@ -1,0 +1,6 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html { font-feature-settings: 'cv11', 'ss01'; }
+table { font-variant-numeric: tabular-nums; }

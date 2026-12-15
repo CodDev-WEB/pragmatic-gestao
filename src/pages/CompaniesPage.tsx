@@ -77,7 +77,7 @@ export default function CompaniesPage() {
                       <td className="whitespace-nowrap px-3 py-3 text-slate-600">{formatCnpj(c.cnpj)}</td>
                       <td className="px-3 py-3 text-slate-600">{c.municipio ? `${c.municipio}/${c.uf ?? ''}` : '—'}</td>
                       <td className="px-3 py-3 text-slate-600">{c.regime_tributario ?? '—'}</td>
-                      <td className="px-3 py-3 text-slate-600">{c.responsavel_nome ?? '—'}<br /><span className="text-xs text-slate-400">{formatPhone(c.whatsapp || c.telefone)}</span></td>
+                      <td className="px-3 py-3 text-slate-600">{c.responsavel_nome ?? '—'}<br /><span className="text-xs text-slate-500">{formatPhone(c.whatsapp || c.telefone)}</span></td>
                       <td className="px-5 py-3"><Badge tone={c.contract_status === 'ativo' ? 'green' : c.contract_status === 'suspenso' ? 'amber' : 'slate'}>{CONTRACT_LABEL[c.contract_status]}</Badge></td>
                     </tr>
                   ))}

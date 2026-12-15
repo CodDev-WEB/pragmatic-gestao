@@ -107,7 +107,7 @@ export default function TaskDetailPage() {
             <ol className="space-y-2">
               {steps.map((s, i) => (
                 <li key={i} className="flex items-start gap-3 text-sm">
-                  <span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold ${s.done ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500'}`}>{i + 1}</span>
+                  <span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${s.done ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500'}`}>{i + 1}</span>
                   <span className="text-slate-700">
                     {s.label}
                     {s.link && <Link to={s.link} className="ml-2 inline-flex items-center gap-1 text-brand-700 hover:underline"><Building2 className="h-3.5 w-3.5" /> abrir cadastro</Link>}
@@ -116,7 +116,7 @@ export default function TaskDetailPage() {
                 </li>
               ))}
             </ol>
-            <p className="mt-4 rounded-lg bg-slate-50 p-3 text-xs text-slate-500">A emissão é feita pelo funcionário no portal oficial. O sistema registra, armazena e acompanha — não emite certidões automaticamente.</p>
+            <p className="mt-4 rounded-lg bg-slate-50 p-3 text-xs text-slate-500">A emissão é feita pelo funcionário no portal oficial. O sistema não emite certidões: aqui você anexa o arquivo emitido e acompanha o prazo.</p>
             {t.instructions && <div className="mt-4"><p className="text-xs font-medium text-slate-500">Instruções</p><p className="whitespace-pre-line text-sm text-slate-700">{t.instructions}</p></div>}
             {t.result_notes && <div className="mt-4"><p className="text-xs font-medium text-slate-500">Resultado</p><p className="whitespace-pre-line text-sm text-slate-700">{t.result_notes}</p></div>}
           </Card>
@@ -143,7 +143,7 @@ export default function TaskDetailPage() {
                     </p>
                     {e.event === 'status' && e.note && <p className="text-xs text-slate-600">{e.note}</p>}
                     {e.event === 'criada' && e.note && <p className="text-xs text-slate-600">{e.note}</p>}
-                    <p className="text-xs text-slate-400">{formatDateTime(e.created_at)} · {actor(e.actor_id)}</p>
+                    <p className="text-xs text-slate-500">{formatDateTime(e.created_at)} · {actor(e.actor_id)}</p>
                   </li>
                 ))}
               </ol>

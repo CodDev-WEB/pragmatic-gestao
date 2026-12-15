@@ -124,7 +124,7 @@ function CategoryModal({ category, rule, onClose }: { category: Category | null;
             <label className="flex items-center gap-2"><input type="checkbox" checked={c.active} onChange={(e) => setC({ ...c, active: e.target.checked })} /> Ativa</label>
           </div>
         </div>
-        <fieldset className="rounded-xl border border-slate-200 p-4">
+        <fieldset className="rounded-md border border-slate-200 p-4">
           <legend className="px-1 text-xs font-semibold uppercase tracking-wide text-slate-500">Regra de renovação padrão</legend>
           <div className="grid gap-3 sm:grid-cols-3">
             <Field label="Modalidade" className="sm:col-span-3" hint={MODE_HELP[r.renewal_mode]}>
@@ -245,7 +245,7 @@ function SystemTab() {
               <Input inputMode="numeric" defaultValue={String(get('retention_years') ?? 10)}
                 onBlur={(e) => save.mutate({ key: 'retention_years', value: Math.max(1, Number(e.target.value) || 10) })} />
             </Field>
-            <label className="flex items-center justify-between gap-3 text-sm text-slate-400">
+            <label className="flex items-center justify-between gap-3 text-sm text-slate-500">
               <span>Notificações por e-mail <Badge>Fase futura</Badge></span>
               <input type="checkbox" disabled checked={get('email_notifications') === true} readOnly />
             </label>
@@ -259,7 +259,7 @@ function SystemTab() {
           <ul className="divide-y divide-slate-100 text-sm">
             {runs.data.map((r) => (
               <li key={r.id} className="flex items-center justify-between gap-2 py-2">
-                <span>{formatDateTime(r.started_at)} <span className="text-xs text-slate-400">· {r.triggered_by ? 'manual' : 'agendada'}</span></span>
+                <span>{formatDateTime(r.started_at)} <span className="text-xs text-slate-500">· {r.triggered_by ? 'manual' : 'agendada'}</span></span>
                 <span className="text-xs text-slate-600">
                   {r.error ? <span className="text-red-600">{r.error}</span> : r.result ? `${r.result.tasks_created} tarefa(s) · ${r.result.notifications} aviso(s)` : 'em execução'}
                 </span>
@@ -305,14 +305,14 @@ function AutomationsCard({ get, save }: { get: (k: string) => unknown; save: (ke
             <span>Lembrar WhatsApp sem confirmação<span className="block text-xs text-slate-500">Para quem preparou a mensagem, após 24 horas.</span></span>
             <input type="checkbox" checked={get('automation_whatsapp_pending') === true} onChange={(e) => save('automation_whatsapp_pending', e.target.checked)} />
           </label>
-          <p className="text-xs text-slate-400">Resumo semanal por e-mail: depende da integração de e-mail, ainda não disponível.</p>
+          <p className="text-xs text-slate-500">Resumo semanal por e-mail: depende da integração de e-mail, ainda não disponível.</p>
         </div>
         <div>
           {runs.isLoading ? <Spinner /> : !runs.data?.length ? <p className="text-sm text-slate-500">Nenhuma execução registrada.</p> : (
             <ul className="divide-y divide-slate-100 text-sm">
               {runs.data.map((r) => (
                 <li key={r.id} className="flex items-center justify-between gap-2 py-2">
-                  <span>{formatDateTime(r.started_at)} <span className="text-xs text-slate-400">· {r.triggered_by ? 'manual' : 'agendada'}</span></span>
+                  <span>{formatDateTime(r.started_at)} <span className="text-xs text-slate-500">· {r.triggered_by ? 'manual' : 'agendada'}</span></span>
                   <span className="text-xs text-slate-600">{r.error ? <span className="text-red-600">{r.error}</span> : r.result
                     ? `${r.result.stalled_request_notifications ?? 0} aviso(s) de parada · ${r.result.whatsapp_pending_notifications ?? 0} lembrete(s) de WhatsApp` : 'em execução'}</span>
                 </li>
@@ -339,7 +339,7 @@ function TemplatesTab() {
       {templates.isLoading ? <Spinner /> : templates.error ? <ErrorBox error={templates.error} /> : (
         <ul className="grid gap-3 md:grid-cols-2">
           {templates.data!.map((t) => (
-            <li key={t.id} className={`rounded-xl border border-slate-200 p-4 ${t.active ? '' : 'opacity-60'}`}>
+            <li key={t.id} className={`rounded-md border border-slate-200 p-4 ${t.active ? '' : 'opacity-60'}`}>
               <div className="flex items-start justify-between gap-2">
                 <div><p className="font-medium text-slate-800">{t.name}</p><p className="text-xs text-slate-500">{TEMPLATE_PURPOSE[t.purpose]}{!t.active && ' · inativo'}</p></div>
                 <Button variant="ghost" onClick={() => setEditing(t)}><Pencil className="h-4 w-4" /> Editar</Button>

@@ -127,7 +127,7 @@ export default function CompanyDetailPage() {
                   <ul className="grid gap-3 sm:grid-cols-2">
                     {monitored.map((d) => (
                       <li key={d.id}>
-                        <Link to={`/documentos/${d.id}`} className="block rounded-xl border border-slate-200 p-4 transition hover:border-brand-300 hover:shadow-sm">
+                        <Link to={`/documentos/${d.id}`} className="block rounded-md border border-slate-200 p-4 transition hover:border-brand-300 hover:shadow-sm">
                           <p className="font-medium text-slate-800">{d.title}</p>
                           <p className="mt-0.5 text-xs text-slate-500">Validade: {formatDate(d.expiry_date)} · {daysLabel(d.days_to_expiry)}</p>
                           <div className="mt-2"><DocStatusBadge status={d.status} /></div>
@@ -194,7 +194,7 @@ export default function CompanyDetailPage() {
 
 function Stat({ value, label, cls }: { value: number; label: string; cls: string }) {
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+    <div className="rounded-md border border-slate-200 bg-white p-4">
       <p className={`text-2xl font-semibold tabular-nums ${cls}`}>{String(value).padStart(2, '0')}</p>
       <p className="text-xs font-medium text-slate-500">{label}</p>
     </div>

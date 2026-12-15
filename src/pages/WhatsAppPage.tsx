@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { MessageCircle } from 'lucide-react';
 import { supabase, unwrap } from '@/lib/supabase';
-import { Button, Card, Field, Input, Modal, PageHeader, Select, StatCard } from '@/components/ui';
+import { Button, Card, Field, Input, Modal, PageHeader, Select, StatCard, StatGroup } from '@/components/ui';
 import { WhatsAppHistory, useWhatsAppMessages } from '@/components/WhatsAppHistory';
 import { WhatsAppSendModal, type WhatsAppContext } from '@/components/WhatsAppSendModal';
 import { WHATSAPP_STATUS } from '@/lib/labels';
@@ -21,14 +21,14 @@ export default function WhatsAppPage() {
     <>
       <PageHeader title="Central de WhatsApp"
         subtitle="Envio manual pelo WhatsApp Web. O sistema registra o que foi preparado e o que a equipe declarou ter enviado; ele não confirma entrega nem leitura."
-        actions={<Button className="whitespace-nowrap" onClick={() => setPicking(true)}><MessageCircle className="h-4 w-4" /> Nova mensagem</Button>} />
+        actions={<Button className="whitespace-nowrap" onClick={() => setPicking(true)}><MessageCircle className="h-4 w-4" aria-hidden /> Nova mensagem</Button>} />
 
-      <div className="mb-6 grid gap-4 sm:grid-cols-2">
-        <StatCard label="Preparadas, sem confirmação de envio" value={pending.data?.length ?? '—'} tone="amber"
+      <StatGroup className="mb-6">
+        <StatCard label="Preparadas, sem confirmação de envio" value={pending.data?.length ?? '—'} tone={pending.data?.length ? 'amber' : 'slate'}
           hint="Abra cada uma e diga se foi enviada" onClick={() => setStatus('preparada')} />
-        <StatCard label="Envios confirmados pela equipe" value={confirmed.data?.length ?? '—'} tone="green"
+        <StatCard label="Envios confirmados pela equipe" value={confirmed.data?.length ?? '—'}
           hint="Declarados por quem enviou" onClick={() => setStatus('confirmada_pelo_usuario')} />
-      </div>
+      </StatGroup>
 
       <Card>
         <div className="mb-2 grid gap-3 sm:grid-cols-[1fr_260px]">

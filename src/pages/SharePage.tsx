@@ -1,3 +1,4 @@
+import { Brand } from '@/components/layout/Brand';
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { Download, FileText, ShieldCheck } from 'lucide-react';
@@ -31,11 +32,10 @@ export default function SharePage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 p-4">
-      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
-        <p className="text-lg font-semibold tracking-wide text-slate-900">PRAGMATIC</p>
-        <p className="text-xs uppercase tracking-wider text-slate-500">Contabilidade, Perícia e Auditoria</p>
-        <FileText className="mx-auto mt-6 h-10 w-10 text-brand-600" />
+    <div className="flex min-h-screen min-h-dvh items-center justify-center bg-canvas p-4">
+      <div className="w-full max-w-md rounded-lg border border-line border-t-4 border-t-gold-300 bg-white p-8 text-center">
+        <Brand tone="light" className="justify-center text-left" />
+        <FileText className="mx-auto mt-6 h-10 w-10 text-brand-600" aria-hidden />
         <h1 className="mt-3 text-base font-semibold text-slate-800">Documento enviado pela PRAGMATIC</h1>
         {state.done ? (
           <p className="mt-2 text-sm text-slate-600">O download de <strong>{state.done.file}</strong> ({state.done.title}) foi iniciado.</p>
@@ -48,7 +48,7 @@ export default function SharePage() {
             <Download className="h-4 w-4" /> {state.done ? 'Baixar novamente' : 'Baixar documento'}
           </Button>
         )}
-        <p className="mt-6 flex items-center justify-center gap-1 text-xs text-slate-400"><ShieldCheck className="h-3.5 w-3.5" /> Não repasse este link.</p>
+        <p className="mt-6 flex items-center justify-center gap-1 text-xs text-slate-500"><ShieldCheck className="h-3.5 w-3.5" /> Não repasse este link.</p>
       </div>
     </div>
   );

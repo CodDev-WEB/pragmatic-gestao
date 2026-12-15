@@ -48,7 +48,7 @@ export function UploadVersionModal({ open, onClose, doc, taskId, onDone }:
   }
 
   return (
-    <Modal open={open} onClose={onClose} title={`Anexar nova versão — ${doc.title}`}
+    <Modal open={open} onClose={onClose} title={`Nova versão: ${doc.title}`}
       footer={<>
         <Button variant="secondary" onClick={onClose}>Cancelar</Button>
         <Button form="version-form" type="submit" loading={save.isPending} disabled={!!blockedUntil}>Anexar e atualizar validade</Button>

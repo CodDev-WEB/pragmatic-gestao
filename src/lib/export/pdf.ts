@@ -19,15 +19,15 @@ export function buildPrintHtml<T>(doc: ReportDocument<T>) {
     @bottom-right { content: "Página " counter(page) " de " counter(pages); font: 8pt Arial, sans-serif; color: #64748b; } }
   * { box-sizing: border-box; }
   body { font: 9.5pt/1.35 Arial, Helvetica, sans-serif; color: #0f172a; margin: 0; }
-  header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #1e3a5f; padding-bottom: 8px; margin-bottom: 10px; }
-  .brand { font-weight: 700; font-size: 15pt; letter-spacing: .5px; color: #0f1e3d; }
-  .brand small { display: block; font-size: 7.5pt; font-weight: 400; letter-spacing: 1px; color: #64748b; text-transform: uppercase; }
+  header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #dcb484; padding-bottom: 8px; margin-bottom: 10px; }
+  .brand { font-size: 15pt; color: #022135; letter-spacing: 3px; font-family: Georgia, "Times New Roman", serif; }
+  .brand small { display: block; font-size: 7.5pt; font-weight: 400; letter-spacing: 1.5px; color: #7c552a; text-transform: uppercase; font-family: Arial, sans-serif; }
   h1 { font-size: 13pt; margin: 0; text-align: right; }
   .meta { color: #475569; font-size: 8.5pt; margin: 0 0 10px; }
   .meta p { margin: 1px 0; }
   table { width: 100%; border-collapse: collapse; }
   thead { display: table-header-group; }
-  th { background: #1e3a5f; color: #fff; text-align: left; font-weight: 600; padding: 5px 6px; font-size: 8.5pt; }
+  th { background: #022135; color: #fff; text-align: left; font-weight: 600; padding: 5px 6px; font-size: 8.5pt; }
   td { padding: 4px 6px; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
   tr:nth-child(even) td { background: #f8fafc; }
   tr { break-inside: avoid; }

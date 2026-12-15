@@ -190,7 +190,7 @@ export function DocumentFormModal({ open, onClose, companyId, document, onSaved 
           <Field label="Descrição" className="sm:col-span-2"><Textarea rows={2} value={f.description} onChange={(e) => set('description', e.target.value)} /></Field>
         </div>
 
-        <fieldset className="rounded-xl border border-slate-200 p-4">
+        <fieldset className="rounded-md border border-slate-200 p-4">
           <legend className="px-1 text-xs font-semibold uppercase tracking-wide text-slate-500">Regra de renovação</legend>
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label="Modalidade" required error={errors.renewal_mode} className="sm:col-span-2"

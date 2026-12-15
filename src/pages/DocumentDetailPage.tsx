@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Archive, ArrowLeft, Download, ExternalLink, Eye, Pencil, Upload, ClipboardPlus, CheckCircle2, XCircle, MessageCircle } from 'lucide-react';
 import { supabase, unwrap } from '@/lib/supabase';
 import { openVersion } from '@/lib/files';
-import { Badge, Button, Card, ErrorBox, Field, InfoRow, Input, Modal, Spinner, Textarea } from '@/components/ui';
+import { Badge, Button, Card, ErrorBox, Field, InfoRow, Input, Modal, Select, Spinner, Textarea } from '@/components/ui';
 import { DocStatusBadge, TaskStatusBadge } from '@/components/StatusBadge';
 import { DocumentFormModal } from '@/components/DocumentFormModal';
 import { UploadVersionModal } from '@/components/UploadVersionModal';
@@ -154,7 +154,7 @@ export default function DocumentDetailPage() {
                 <p className="text-xs font-medium text-slate-600">Condição necessária</p>
                 <p className="text-sm text-slate-800">{d.renewal_condition}</p>
                 <p className={`mt-1 text-xs font-medium ${d.condition_met ? 'text-emerald-700' : 'text-violet-700'}`}>
-                  {d.condition_met ? 'Condição atendida — tarefa liberada' : 'Condição pendente — tarefa bloqueada'}
+                  {d.condition_met ? 'Condição atendida, tarefa liberada' : 'Condição pendente, tarefa bloqueada'}
                 </p>
                 {canWrite && (
                   <Button variant="secondary" className="mt-2 w-full" onClick={() => setConditionModal(!d.condition_met)}>
@@ -249,10 +249,10 @@ function ManualTaskModal({ doc, onClose }: { doc: DocumentView; onClose: () => v
       <div className="space-y-3">
         <Field label="Prazo" required><Input type="date" min={todayISO()} value={due} onChange={(e) => setDue(e.target.value)} /></Field>
         <Field label="Responsável">
-          <select className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" value={assignee} onChange={(e) => setAssignee(e.target.value)}>
+          <Select value={assignee} onChange={(e) => setAssignee(e.target.value)}>
             <option value="">Sem responsável</option>
             {staff.data?.map((p) => <option key={p.id} value={p.id}>{p.full_name}</option>)}
-          </select>
+          </Select>
         </Field>
         <Field label="Instruções"><Textarea value={instructions} onChange={(e) => setInstructions(e.target.value)} /></Field>
       </div>

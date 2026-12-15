@@ -95,7 +95,7 @@ export default function TasksPage() {
                       </td>
                       <td className="whitespace-nowrap px-3 py-3 text-slate-600">{formatDate(t.document_expiry_date)}</td>
                       <td className={`whitespace-nowrap px-3 py-3 ${t.is_overdue ? 'font-medium text-red-600' : 'text-slate-600'}`}>{formatDate(t.due_date)}{t.is_overdue && <span className="block text-xs">atrasada</span>}</td>
-                      <td className="px-3 py-3 text-slate-600">{t.assignee_name ?? <span className="text-slate-400">—</span>}</td>
+                      <td className="px-3 py-3 text-slate-600">{t.assignee_name ?? <span className="text-slate-500">—</span>}</td>
                       <td className="px-3 py-3"><PriorityBadge priority={t.priority} /></td>
                       <td className="px-5 py-3"><TaskStatusBadge status={t.status} /></td>
                     </tr>

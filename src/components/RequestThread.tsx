@@ -55,20 +55,20 @@ export function RequestThread({ requestId, mode, canWrite, staff, clientName }:
             return (
               <li key={m.id} className={clsx('mx-auto max-w-md rounded-lg px-3 py-1.5 text-center text-xs', m.internal ? 'bg-amber-50 text-amber-800' : 'bg-slate-100 text-slate-600')}>
                 {m.internal && <Lock className="mr-1 inline h-3 w-3" />}{m.body}
-                <span className="block text-[10px] text-slate-400">{formatDateTime(m.created_at)}</span>
+                <span className="block text-xs text-slate-500">{formatDateTime(m.created_at)}</span>
               </li>
             );
           }
           return (
             <li key={m.id} className={clsx('flex', mine ? 'justify-end' : 'justify-start')}>
-              <div className={clsx('max-w-[85%] rounded-2xl px-4 py-2.5 text-sm',
+              <div className={clsx('max-w-[85%] rounded-lg px-4 py-2.5 text-sm',
                 m.internal ? 'border border-amber-200 bg-amber-50 text-amber-900'
                   : mine ? 'bg-brand-700 text-white' : 'bg-white text-slate-800 ring-1 ring-slate-200')}>
-                <p className={clsx('mb-0.5 text-[11px] font-medium', mine && !m.internal ? 'text-brand-100' : 'text-slate-500')}>
+                <p className={clsx('mb-0.5 text-xs font-medium', mine && !m.internal ? 'text-brand-100' : 'text-slate-500')}>
                   {m.internal && <><Lock className="mr-1 inline h-3 w-3" />Nota interna · </>}{author(m)}
                 </p>
                 <p className="whitespace-pre-line">{m.body}</p>
-                <p className={clsx('mt-1 text-[10px]', mine && !m.internal ? 'text-brand-200' : 'text-slate-400')}>{formatDateTime(m.created_at)}</p>
+                <p className={clsx('mt-1 text-xs', mine && !m.internal ? 'text-brand-200' : 'text-slate-500')}>{formatDateTime(m.created_at)}</p>
               </div>
             </li>
           );

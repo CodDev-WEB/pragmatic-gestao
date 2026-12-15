@@ -176,7 +176,7 @@ export function WhatsAppSendModal({ ctx, onClose }: { ctx: WhatsAppContext; onCl
                 </Field>
               </div>
               {docId && (
-                <label className={`flex items-start gap-2 text-sm ${canLink ? 'text-slate-700' : 'text-slate-400'}`}>
+                <label className={`flex items-start gap-2 text-sm ${canLink ? 'text-slate-700' : 'text-slate-500'}`}>
                   <input type="checkbox" className="mt-1" disabled={!canLink} checked={withLink}
                     onChange={(e) => { setWithLink(e.target.checked); setTouched(false); }} />
                   <span>

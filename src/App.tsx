@@ -1,26 +1,27 @@
+import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { useAuth } from './contexts/AuthContext';
 import { isConfigured } from './lib/supabase';
 import { AppLayout } from './components/layout/AppLayout';
-import { Spinner } from './components/ui';
+import { Button, Spinner } from './components/ui';
 import LoginPage from './pages/LoginPage';
-import DashboardPage from './pages/DashboardPage';
-import CompaniesPage from './pages/CompaniesPage';
-import CompanyDetailPage from './pages/CompanyDetailPage';
-import DocumentsPage from './pages/DocumentsPage';
-import DocumentDetailPage from './pages/DocumentDetailPage';
-import TasksPage from './pages/TasksPage';
-import TaskDetailPage from './pages/TaskDetailPage';
-import SettingsPage from './pages/SettingsPage';
-import UsersPage from './pages/UsersPage';
-import AuditPage from './pages/AuditPage';
 import ClientPendingPage from './pages/ClientPendingPage';
-import RequestsPage from './pages/RequestsPage';
-import RequestDetailPage from './pages/RequestDetailPage';
-import PortalApp from './portal/PortalApp';
-import WhatsAppPage from './pages/WhatsAppPage';
-import ReportsPage from './pages/ReportsPage';
-import SharePage from './pages/SharePage';
+const DashboardPage = lazy(() => import('./pages/DashboardPage'));
+const CompaniesPage = lazy(() => import('./pages/CompaniesPage'));
+const CompanyDetailPage = lazy(() => import('./pages/CompanyDetailPage'));
+const DocumentsPage = lazy(() => import('./pages/DocumentsPage'));
+const DocumentDetailPage = lazy(() => import('./pages/DocumentDetailPage'));
+const TasksPage = lazy(() => import('./pages/TasksPage'));
+const TaskDetailPage = lazy(() => import('./pages/TaskDetailPage'));
+const SettingsPage = lazy(() => import('./pages/SettingsPage'));
+const UsersPage = lazy(() => import('./pages/UsersPage'));
+const AuditPage = lazy(() => import('./pages/AuditPage'));
+const RequestsPage = lazy(() => import('./pages/RequestsPage'));
+const RequestDetailPage = lazy(() => import('./pages/RequestDetailPage'));
+const PortalApp = lazy(() => import('./portal/PortalApp'));
+const WhatsAppPage = lazy(() => import('./pages/WhatsAppPage'));
+const ReportsPage = lazy(() => import('./pages/ReportsPage'));
+const SharePage = lazy(() => import('./pages/SharePage'));
 
 export default function App() {
   const { session, profile, loading, profileError, reloadProfile, signOut } = useAuth();
@@ -35,27 +36,28 @@ export default function App() {
     );
   }
   // Link de documento enviado por WhatsApp: público, não depende de login.
-  if (pathname.startsWith('/d/')) return <Routes><Route path="/d/:token" element={<SharePage />} /></Routes>;
+  if (pathname.startsWith('/d/')) return <Suspense fallback={<Spinner />}><Routes><Route path="/d/:token" element={<SharePage />} /></Routes></Suspense>;
   if (loading) return <Spinner />;
   if (!session) return <Routes><Route path="*" element={<LoginPage />} /></Routes>;
   if (!profile && profileError) {
     return (
-      <div className="mx-auto max-w-md p-10 text-center text-sm text-slate-700">
+      <div role="alert" className="mx-auto max-w-md p-10 text-center text-sm text-slate-700">
         <p className="font-semibold">Não foi possível carregar seu perfil.</p>
         <p className="mt-1 text-slate-500">{profileError}</p>
         <div className="mt-4 flex justify-center gap-2">
-          <button className="rounded-lg bg-brand-700 px-3 py-2 text-white" onClick={() => void reloadProfile()}>Tentar novamente</button>
-          <button className="rounded-lg border border-slate-300 px-3 py-2" onClick={() => void signOut()}>Sair</button>
+          <Button onClick={() => void reloadProfile()}>Tentar novamente</Button>
+          <Button variant="secondary" onClick={() => void signOut()}>Sair</Button>
         </div>
       </div>
     );
   }
   if (!profile) return <Spinner label="Carregando perfil…" />;
   if (!profile.active) return <ClientPendingPage inactive />;
-  if (profile.role === 'cliente') return <PortalApp />;
+  if (profile.role === 'cliente') return <Suspense fallback={<Spinner />}><PortalApp /></Suspense>;
 
   const isAdmin = profile.role === 'admin';
   return (
+    <Suspense fallback={<Spinner />}>
     <Routes>
       <Route element={<AppLayout />}>
         <Route index element={<DashboardPage />} />
@@ -76,5 +78,6 @@ export default function App() {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>
+    </Suspense>
   );
 }

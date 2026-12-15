@@ -26,7 +26,7 @@ export function DocumentsTable({ rows, showCompany = true }: { rows: DocumentVie
               <td className="px-5 py-3">
                 <p className="flex items-center gap-1.5 font-medium text-slate-800">
                   {d.title}
-                  {d.current_version_id ? <Paperclip className="h-3.5 w-3.5 text-slate-400" aria-label="Com arquivo" /> : <span className="text-[11px] font-normal text-red-600">sem arquivo</span>}
+                  {d.current_version_id ? <Paperclip className="h-3.5 w-3.5 text-slate-500" aria-label="Com arquivo" /> : <span className="text-xs font-normal text-red-600">sem arquivo</span>}
                 </p>
                 <p className="text-xs text-slate-500">{d.category_name}{d.version_count > 1 && ` · ${d.version_count} versões`}</p>
               </td>
@@ -34,7 +34,7 @@ export function DocumentsTable({ rows, showCompany = true }: { rows: DocumentVie
               <td className="whitespace-nowrap px-3 py-3 text-slate-600">{formatDate(d.issue_date)}</td>
               <td className="whitespace-nowrap px-3 py-3">
                 <p className="text-slate-700">{formatDate(d.expiry_date)}</p>
-                {d.days_to_expiry !== null && <p className={`text-xs ${d.days_to_expiry < 0 ? 'text-red-600' : d.days_to_expiry <= d.effective_alert_days ? 'text-amber-700' : 'text-slate-400'}`}>{daysLabel(d.days_to_expiry)}</p>}
+                {d.days_to_expiry !== null && <p className={`text-xs ${d.days_to_expiry < 0 ? 'text-red-600' : d.days_to_expiry <= d.effective_alert_days ? 'text-amber-700' : 'text-slate-500'}`}>{daysLabel(d.days_to_expiry)}</p>}
               </td>
               <td className="px-3 py-3 text-xs text-slate-500">{MODE_LABEL[d.renewal_mode].split(' · ')[1]}</td>
               <td className="px-5 py-3"><DocStatusBadge status={d.status} /></td>

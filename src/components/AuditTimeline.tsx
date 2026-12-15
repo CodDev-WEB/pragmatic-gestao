@@ -52,7 +52,7 @@ export function AuditTimeline({ companyId, recordIds }: { companyId?: string; re
             {log.action === 'UPDATE' && keys.length > 0 && (
               <ul className="mt-1 space-y-0.5 text-xs text-slate-600">
                 {keys.slice(0, 8).map((k) => (
-                  <li key={k}><span className="text-slate-400">{FIELD_LABEL[k] ?? k}:</span> {describe(log.old_data?.[k])} → <strong className="font-medium">{describe(log.new_data?.[k])}</strong></li>
+                  <li key={k}><span className="text-slate-500">{FIELD_LABEL[k] ?? k}:</span> {describe(log.old_data?.[k])} → <strong className="font-medium">{describe(log.new_data?.[k])}</strong></li>
                 ))}
               </ul>
             )}

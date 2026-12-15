@@ -39,7 +39,7 @@ export function CompanyAccessPanel({ companyId }: { companyId: string }) {
     <div className="space-y-4">
       <p className="text-sm text-slate-600">Usuários-cliente autorizados a acessar esta empresa no portal do cliente. Cada vínculo exige o registro da autorização.</p>
       {!access.data?.length ? <EmptyState title="Nenhum usuário-cliente vinculado" /> : (
-        <ul className="divide-y divide-slate-100 rounded-xl border border-slate-200">
+        <ul className="divide-y divide-slate-100 rounded-md border border-slate-200">
           {access.data.map((a) => (
             <li key={a.user_id} className="flex items-center justify-between gap-3 p-3">
               <div>
@@ -51,7 +51,7 @@ export function CompanyAccessPanel({ companyId }: { companyId: string }) {
           ))}
         </ul>
       )}
-      <div className="grid gap-3 rounded-xl border border-dashed border-slate-300 p-4 sm:grid-cols-[1fr_2fr_auto] sm:items-end">
+      <div className="grid gap-3 rounded-md border border-dashed border-slate-300 p-4 sm:grid-cols-[1fr_2fr_auto] sm:items-end">
         <Field label="Usuário-cliente">
           <Select value={userId} onChange={(e) => setUserId(e.target.value)}>
             <option value="">Selecione…</option>

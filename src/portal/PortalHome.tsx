@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Download, FilePlus2 } from 'lucide-react';
 import { useState } from 'react';
 import { supabase, unwrap } from '@/lib/supabase';
-import { Badge, Button, Card, EmptyState, ErrorBox, Spinner, StatCard } from '@/components/ui';
+import { Badge, Button, Card, EmptyState, ErrorBox, Spinner, StatCard, StatGroup } from '@/components/ui';
 import { ClientDocStatusBadge, RequestStatusBadge } from '@/components/StatusBadge';
 import { NewRequestModal } from '@/components/NewRequestModal';
 import { CONTRACT_LABEL, OPEN_REQUEST_STATUSES } from '@/lib/labels';
@@ -41,23 +41,23 @@ export default function PortalHome() {
     <>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold text-slate-900">Olá! Aqui está a situação documental da sua empresa.</h1>
-          <p className="mt-1 flex items-center gap-2 text-sm text-slate-500">Situação no sistema: <Badge tone={company!.contract_status === 'ativo' ? 'green' : 'slate'}>{CONTRACT_LABEL[company!.contract_status]}</Badge></p>
+          <h1 className="text-2xl font-semibold tracking-tight text-brand-900">Situação documental</h1>
+          <p className="mt-1 flex items-center gap-2 text-sm text-slate-600">Contrato: <Badge tone={company!.contract_status === 'ativo' ? 'green' : 'slate'}>{CONTRACT_LABEL[company!.contract_status]}</Badge></p>
         </div>
-        <Button onClick={() => setCreating(true)}><FilePlus2 className="h-4 w-4" /> Solicitar documento</Button>
+        <Button onClick={() => setCreating(true)}><FilePlus2 className="h-4 w-4" aria-hidden /> Solicitar documento</Button>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      <StatGroup title="Resumo">
         <StatCard label="Documentos disponíveis" value={all.length} onClick={() => navigate('/documentos')} />
-        <StatCard label="Dentro da validade" value={valid.length} tone="green" />
-        <StatCard label="Vencem em breve" value={expiring.length} tone={expiring.length ? 'amber' : 'slate'} hint="A PRAGMATIC acompanha a renovação" />
-        <StatCard label="Solicitações em andamento" value={open.length} tone="blue" onClick={() => navigate('/solicitacoes')} />
-      </div>
+        <StatCard label="Dentro da validade" value={valid.length} />
+        <StatCard label="Vencem em breve" value={expiring.length} tone={expiring.length ? 'amber' : 'slate'} hint={expiring.length ? 'Renovação a cargo da PRAGMATIC' : undefined} />
+        <StatCard label="Solicitações em andamento" value={open.length} onClick={() => navigate('/solicitacoes')} />
+      </StatGroup>
       {fileError && <div className="mt-4"><ErrorBox error={fileError} /></div>}
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-2">
+      <div className="mt-4 grid gap-4 lg:grid-cols-2">
         <Card title="Últimas atualizações" actions={<Link to="/documentos" className="text-sm text-brand-700 hover:underline">Ver biblioteca</Link>}>
-          {recent.length === 0 ? <EmptyState title="Nenhum documento disponível ainda" description="Assim que a equipe disponibilizar documentos, eles aparecerão aqui." /> : (
+          {recent.length === 0 ? <EmptyState title="Nenhum documento disponível ainda" description="Os arquivos que a equipe publicar para a sua empresa ficam listados aqui." /> : (
             <ul className="-my-2 divide-y divide-slate-100">
               {recent.map((d) => (
                 <li key={d.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
@@ -69,7 +69,7 @@ export default function PortalHome() {
                     <ClientDocStatusBadge status={d.status} />
                     <Button variant="ghost" aria-label={`Baixar ${d.title}`}
                       onClick={async () => { setFileError(null); try { await openVersion(d.version_id, d.storage_path, d.file_name, 'DOWNLOAD'); } catch (e) { setFileError((e as Error).message); } }}>
-                      <Download className="h-4 w-4" />
+                      <Download className="h-4 w-4" aria-hidden />
                     </Button>
                   </div>
                 </li>
@@ -110,7 +110,7 @@ export default function PortalHome() {
                 {notifications.data.map((n) => (
                   <li key={n.id} className="text-sm">
                     {n.link ? <Link className="font-medium text-brand-700 hover:underline" to={n.link}>{n.title}</Link> : <span className="font-medium">{n.title}</span>}
-                    <span className="block text-xs text-slate-400">{formatDateTime(n.created_at)}</span>
+                    <span className="block text-xs text-slate-500">{formatDateTime(n.created_at)}</span>
                   </li>
                 ))}
               </ul>

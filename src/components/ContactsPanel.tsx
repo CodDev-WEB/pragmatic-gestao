@@ -29,15 +29,15 @@ export function ContactsPanel({ companyId }: { companyId: string }) {
       {!data?.length ? <EmptyState title="Nenhum contato cadastrado" description="Cadastre os contatos autorizados a receber documentos." /> : (
         <ul className="grid gap-3 md:grid-cols-2">
           {data.map((c) => (
-            <li key={c.id} className="rounded-xl border border-slate-200 p-4">
-              <div className="flex items-start justify-between gap-2">
-                <div>
+            <li key={c.id} className="rounded-md border border-line p-4">
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div className="min-w-0">
                   <p className="font-medium text-slate-800">{c.name}</p>
                   <p className="text-xs text-slate-500">{c.role_title ?? '—'}</p>
                 </div>
                 <div className="flex flex-wrap justify-end gap-1">
                   {c.is_primary && <Badge tone="blue">Principal</Badge>}
-                  {c.whatsapp_authorized && <Badge tone="green">Autorizado a receber documentos</Badge>}
+                  {c.whatsapp_authorized && <Badge tone="green">Recebe documentos</Badge>}
                 </div>
               </div>
               <dl className="mt-3 space-y-1 text-sm text-slate-600">

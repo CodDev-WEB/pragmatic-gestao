@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase, unwrap } from '@/lib/supabase';
-import { Card, Field, Input, PageHeader, Select, Spinner, StatCard, Tabs } from '@/components/ui';
+import { Card, Field, Input, PageHeader, Select, Spinner, StatCard, StatGroup, Tabs } from '@/components/ui';
 import { ReportShell } from '@/components/ReportShell';
 import { usePermissions } from '@/contexts/AuthContext';
 import { ACTION_LABEL, DOC_STATUS, GROUP_LABEL, MODE_LABEL, REQUEST_STATUS } from '@/lib/labels';
@@ -197,12 +197,12 @@ function ProductivityReport() {
         `Totais: ${tot('concluidas')} concluída(s), ${tot('nao_emitidas')} não emitida(s), ${tot('abertas')} aberta(s), ${tot('atrasadas')} atrasada(s)`]}
       filterValues={{ de: from, ate: to, grupo: group || null }}
       columns={columns} rows={q.data} loading={q.isLoading} error={q.error}
-      summary={q.data && <div className="grid gap-4 sm:grid-cols-4">
-        <StatCard label="Concluídas no período" value={tot('concluidas')} tone="green" />
-        <StatCard label="Concluídas no prazo" value={tot('concluidas') ? `${Math.round((tot('concluidas_no_prazo') / tot('concluidas')) * 100)}%` : '—'} tone="blue" />
+      summary={q.data && <StatGroup>
+        <StatCard label="Concluídas no período" value={tot('concluidas')} />
+        <StatCard label="Concluídas no prazo" value={tot('concluidas') ? `${Math.round((tot('concluidas_no_prazo') / tot('concluidas')) * 100)}%` : '—'} />
         <StatCard label="Abertas hoje" value={tot('abertas')} />
-        <StatCard label="Atrasadas hoje" value={tot('atrasadas')} tone="red" />
-      </div>}
+        <StatCard label="Atrasadas hoje" value={tot('atrasadas')} tone={tot('atrasadas') ? 'red' : 'slate'} />
+      </StatGroup>}
       filters={<div className="grid gap-3 md:grid-cols-3"><Period from={from} to={to} setFrom={setFrom} setTo={setTo} />
         <Field label="Grupo"><Select value={group} onChange={(e) => setGroup(e.target.value as CategoryGroup | '')}>
           <option value="">Todos</option>{GROUPS.map((g) => <option key={g} value={g}>{GROUP_LABEL[g]}</option>)}</Select></Field></div>} />
@@ -254,12 +254,12 @@ function RequestsReport() {
         `Resumo: ${total} solicitação(ões), ${closed} encerrada(s), ${portal} pelo portal, tempo médio de atendimento ${avgH === null ? '—' : `${avgH.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} h`}`]}
       filterValues={{ de: from, ate: to, empresa: company || null }}
       columns={columns} rows={list.data} loading={list.isLoading} error={list.error ?? summary.error}
-      summary={summary.isLoading ? <Spinner /> : <div className="grid gap-4 sm:grid-cols-4">
+      summary={summary.isLoading ? <Spinner /> : <StatGroup>
         <StatCard label="Solicitações no período" value={total} />
-        <StatCard label="Encerradas" value={closed} tone="green" />
-        <StatCard label="Pelo portal do cliente" value={portal} tone="blue" />
+        <StatCard label="Encerradas" value={closed} />
+        <StatCard label="Pelo portal do cliente" value={portal} />
         <StatCard label="Tempo médio até encerrar" value={avgH === null ? '—' : `${avgH.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} h`} />
-      </div>}
+      </StatGroup>}
       filters={<div className="grid gap-3 md:grid-cols-3"><Period from={from} to={to} setFrom={setFrom} setTo={setTo} /><CompanySelect value={company} onChange={setCompany} /></div>} />
   );
 }

@@ -36,7 +36,7 @@ export default function UsersPage() {
               <tbody className="divide-y divide-slate-100">
                 {data!.map((p) => (
                   <tr key={p.id}>
-                    <td className="px-5 py-3"><p className="font-medium">{p.full_name}{p.id === me?.id && <span className="ml-1 text-xs text-slate-400">(você)</span>}</p><p className="text-xs text-slate-500">{p.email}</p></td>
+                    <td className="px-5 py-3"><p className="font-medium">{p.full_name}{p.id === me?.id && <span className="ml-1 text-xs text-slate-500">(você)</span>}</p><p className="text-xs text-slate-500">{p.email}</p></td>
                     <td className="px-3 py-3">
                       <Select className="max-w-[180px] py-1.5" value={p.role} onChange={(e) => update.mutate({ id: p.id, patch: { role: e.target.value as AppRole } })}>
                         {Object.entries(ROLE_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}

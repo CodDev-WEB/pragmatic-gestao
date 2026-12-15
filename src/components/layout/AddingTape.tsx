@@ -1,0 +1,43 @@
+/**
+ * Bobina de uma calculadora de fita, usada só como ilustração na tela de login.
+ * Os valores são ilustrativos (não são dados de cliente) e somam exatamente o total.
+ * A animação roda uma vez; o estado final é o padrão (ver .tape-feed em index.css).
+ */
+const LINES: { label: string; value: string; op: string }[] = [
+  { label: 'ISS', value: '3.250,00', op: '+' },
+  { label: 'PIS', value: '1.120,50', op: '+' },
+  { label: 'COFINS', value: '5.171,40', op: '+' },
+  { label: 'IRPJ', value: '8.940,00', op: '+' },
+  { label: 'CSLL', value: '3.218,40', op: '+' },
+  { label: '', value: '21.700,30', op: '*' },
+];
+
+export function AddingTape() {
+  return (
+    <div aria-hidden className="flex select-none flex-col items-center">
+      <div
+        className="relative h-[19rem] w-72 overflow-hidden bg-[#f6f3ea]"
+        style={{ maskImage: 'linear-gradient(to bottom, transparent, #000 40%)', WebkitMaskImage: 'linear-gradient(to bottom, transparent, #000 40%)' }}
+      >
+        <div className="tape-feed absolute inset-x-0 bottom-0 px-6 font-mono text-[15px] tabular-nums text-brand-900">
+          {LINES.map((l, i) => (
+            <div key={i} className={`grid h-[30px] grid-cols-[1fr_auto_1.25rem] items-center ${l.op === '*' ? 'font-semibold' : ''}`}>
+              <span className="text-xs tracking-wide text-slate-500">{l.label}</span>
+              <span className="text-right">{l.value}</span>
+              <span className="text-right">{l.op}</span>
+            </div>
+          ))}
+          <div className="grid h-[30px] grid-cols-[1fr_auto_1.25rem] items-start">
+            <span />
+            <span className="mt-0.5 space-y-[3px]">
+              <span className="block h-px w-24 bg-brand-900" />
+              <span className="block h-px w-24 bg-brand-900" />
+            </span>
+            <span />
+          </div>
+        </div>
+      </div>
+      <div className="h-3 w-80 rounded-[3px] bg-brand-950 ring-1 ring-white/15" />
+    </div>
+  );
+}

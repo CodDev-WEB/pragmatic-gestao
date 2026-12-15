@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
+import { AddingTape } from '@/components/layout/AddingTape';
 import { Brand } from '@/components/layout/Brand';
 import { Button, Field, Input } from '@/components/ui';
 import { useAuth } from '@/contexts/AuthContext';
@@ -39,22 +40,18 @@ export default function LoginPage() {
 
   return (
     <div className="flex min-h-screen min-h-dvh bg-canvas">
-      <aside className="hidden w-[42%] max-w-xl flex-col justify-between bg-brand-900 p-12 text-white lg:flex">
-
+      <aside className="hidden w-[46%] max-w-2xl flex-col bg-brand-900 p-12 lg:flex">
         <Brand tone="dark" size="lg" />
-        <div className="max-w-sm">
-          <span aria-hidden className="mb-5 block h-px w-12 bg-gold-300" />
-          <p className="font-display text-3xl leading-snug">Central de Gestão Documental</p>
-          <p className="mt-3 text-sm leading-6 text-brand-100">Cadastro de empresas, guarda de documentos e controle de validade das certidões dos clientes do escritório.</p>
+        <div className="flex flex-1 items-center justify-center pb-12">
+          <AddingTape />
         </div>
-        <p className="text-xs text-brand-200">Acesso restrito à equipe e aos clientes cadastrados. Os acessos ficam registrados.</p>
       </aside>
-      <main className="flex flex-1 items-center justify-center p-5 sm:p-8">
+      <main className="flex flex-1 flex-col items-center justify-center gap-10 p-5 sm:p-8">
         <form onSubmit={submit} className="w-full max-w-sm space-y-5">
           <Brand tone="light" size="sm" subtitle="Central de Gestão" className="lg:hidden" />
           <div>
-            <h1 className="text-xl font-semibold tracking-tight text-slate-900">Entrar</h1>
-            <p className="mt-1 text-sm text-slate-600">Use o e-mail e a senha que o escritório cadastrou para você.</p>
+            <h1 className="text-2xl font-semibold tracking-[-0.02em] text-slate-900">Entrar</h1>
+            <p className="mt-1 text-sm text-slate-500">Use o e-mail e a senha cadastrados pelo escritório.</p>
           </div>
           <Field label="E-mail" required>
             <Input type="email" name="email" inputMode="email" autoComplete="username" autoCapitalize="none" spellCheck={false}
@@ -80,6 +77,7 @@ export default function LoginPage() {
             {sending ? 'Enviando link…' : 'Esqueci minha senha'}
           </button>
         </form>
+        <p className="w-full max-w-sm text-xs text-slate-500">Acesso restrito à equipe e aos clientes do escritório. Os acessos ficam registrados.</p>
       </main>
     </div>
   );

@@ -2,7 +2,7 @@
 
 Identidade PRAGMATIC aplicada sobre fundo branco: azul-marinho `#022135` (marca) e dourado `#dcb484` (símbolo e detalhes), medidos na capa oficial. Nome em Marcellus (serifa, tracking largo); textos de interface em Inter. Símbolo extraído da capa em `public/brand/` (dourado para fundo azul, dourado escuro para fundo branco) e favicon.
 
-Registro escolhido: formal e contido, como um sistema de escritório de contabilidade. Cantos de 6 px, bordas em vez de sombras, cores sólidas, dados compactos. Sombra só no que flutua (menus, modais).
+Registro: formal e contido. Menu lateral claro, cantos de 6–8 px, bordas em vez de sombras, cores sólidas, dados compactos. Sombra só no que flutua. Detalhes de tokens, componentes e heurísticas em `docs/DESIGN-SYSTEM.md`.
 
 ## Regras aplicadas
 

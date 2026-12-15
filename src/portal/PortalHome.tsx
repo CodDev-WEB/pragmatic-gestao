@@ -55,8 +55,8 @@ export default function PortalHome() {
       </StatGroup>
       {fileError && <div className="mt-4"><ErrorBox error={fileError} /></div>}
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-2">
-        <Card title="Últimas atualizações" actions={<Link to="/documentos" className="text-sm text-brand-700 hover:underline">Ver biblioteca</Link>}>
+      <div className="mt-4 grid items-start gap-4 lg:grid-cols-2">
+        <Card title="Últimas atualizações" actions={<Link to="/documentos" className="inline-flex min-h-11 items-center text-sm font-medium text-brand-700 hover:underline sm:min-h-0">Ver biblioteca</Link>}>
           {recent.length === 0 ? <EmptyState title="Nenhum documento disponível ainda" description="Os arquivos que a equipe publicar para a sua empresa ficam listados aqui." /> : (
             <ul className="-my-2 divide-y divide-slate-100">
               {recent.map((d) => (
@@ -90,7 +90,7 @@ export default function PortalHome() {
               </ul>
             )}
           </Card>
-          <Card title="Solicitações em andamento" actions={<Link to="/solicitacoes" className="text-sm text-brand-700 hover:underline">Ver todas</Link>}>
+          <Card title="Solicitações em andamento" actions={<Link to="/solicitacoes" className="inline-flex min-h-11 items-center text-sm font-medium text-brand-700 hover:underline sm:min-h-0">Ver todas</Link>}>
             {open.length === 0 ? <p className="text-sm text-slate-500">Nenhuma solicitação em andamento.</p> : (
               <ul className="-my-2 divide-y divide-slate-100">
                 {open.slice(0, 5).map((r) => (
@@ -109,7 +109,7 @@ export default function PortalHome() {
               <ul className="space-y-2">
                 {notifications.data.map((n) => (
                   <li key={n.id} className="text-sm">
-                    {n.link ? <Link className="font-medium text-brand-700 hover:underline" to={n.link}>{n.title}</Link> : <span className="font-medium">{n.title}</span>}
+                    {n.link ? <Link className="inline-flex min-h-11 items-center font-medium text-brand-700 hover:underline sm:min-h-0" to={n.link}>{n.title}</Link> : <span className="font-medium">{n.title}</span>}
                     <span className="block text-xs text-slate-500">{formatDateTime(n.created_at)}</span>
                   </li>
                 ))}

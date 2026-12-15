@@ -1,35 +1,40 @@
+import tokens from './src/design-system/tokens.json' with { type: 'json' };
+
+/** Os valores vêm de src/design-system/tokens.json (fonte única, importável no Figma). */
+const scale = (group) => Object.fromEntries(
+  Object.entries(group).filter(([k]) => !k.startsWith('$')).map(([k, v]) => [k, v.$value]),
+);
+const fs = (k) => [tokens.font.size[k].$value, { lineHeight: tokens.font.size[k].lineHeight }];
+const c = tokens.color;
+
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
     extend: {
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'Segoe UI', 'Roboto', 'sans-serif'],
-        display: ['Marcellus', 'Georgia', 'Times New Roman', 'serif'],
+        sans: tokens.font.family.sans.$value,
+        display: tokens.font.family.display.$value,
+        mono: tokens.font.family.mono.$value,
       },
-      boxShadow: {
-        card: '0 1px 2px rgba(2, 33, 53, 0.04), 0 1px 3px rgba(2, 33, 53, 0.06)',
-        raised: '0 4px 12px -2px rgba(2, 33, 53, 0.08), 0 2px 4px -2px rgba(2, 33, 53, 0.06)',
-        overlay: '0 24px 48px -12px rgba(2, 33, 53, 0.25)',
+      fontSize: {
+        xs: fs('12'), 13: fs('13'), sm: fs('14'), base: fs('16'), lg: fs('18'), xl: fs('20'), '2xl': fs('24'), '3xl': fs('30'),
       },
-      zIndex: { header: '30', drawer: '40', modal: '50', toast: '60' },
+      borderRadius: { sm: tokens.radius.sm.$value, DEFAULT: tokens.radius.sm.$value, md: tokens.radius.md.$value, lg: tokens.radius.lg.$value, xl: tokens.radius.xl.$value },
+      boxShadow: { xs: tokens.shadow.xs.$value, sm: tokens.shadow.sm.$value, overlay: tokens.shadow.overlay.$value, card: 'none', raised: tokens.shadow.sm.$value },
+      zIndex: scale(tokens.z),
+      spacing: { header: tokens.size.header.$value, sidebar: tokens.size.sidebar.$value },
+      maxWidth: { content: tokens.size['content-max'].$value },
+      transitionDuration: { fast: tokens.motion.duration.fast.$value, DEFAULT: tokens.motion.duration.base.$value },
+      transitionTimingFunction: { DEFAULT: `cubic-bezier(${tokens.motion.easing.standard.$value.join(',')})` },
       colors: {
         control: 'var(--control)',
         line: 'var(--line)',
         canvas: 'var(--canvas)',
-        brand: {
-          // Azul-marinho da identidade PRAGMATIC (900 = #022135, fundo da capa oficial)
-          50: '#eef4f8', 100: '#d6e3ec', 200: '#adc6d8', 300: '#7fa3bd',
-          400: '#4f7d9e', 500: '#2d5f82', 600: '#1b4a6b', 700: '#103a57',
-          800: '#082c45', 900: '#022135', 950: '#011827',
-        },
-        gold: {
-          // Dourado do símbolo (300 = #dcb484). Em fundo branco só como detalhe;
-          // texto dourado sobre branco usa 600+ (4,64:1) ou 700 (6,58:1).
-          50: '#fbf6ee', 100: '#f5e9d6', 200: '#ecd6b3', 300: '#dcb484',
-          400: '#cf9e62', 500: '#b98545', 600: '#9a6b33', 700: '#7c552a',
-          800: '#5f4122', 900: '#46301a',
-        },
+        brand: scale(c.brand),
+        gold: scale(c.gold),
+        // Os cinzas do projeto (slate) passam a ser os neutros da marca, puxados para o azul.
+        slate: scale(c.neutral),
       },
     },
   },

@@ -87,7 +87,7 @@ export function ReportShell<T>(p: ReportShellProps<T>) {
           <>
             <div className="-mx-5 overflow-x-auto">
               <table className="w-full min-w-[720px] text-sm">
-                <thead className="border-y border-slate-100 bg-slate-50 text-left text-xs font-medium uppercase tracking-wide text-slate-500">
+                <thead className="border-b border-line bg-white text-left text-13 font-medium text-slate-500">
                   <tr>{p.columns.map((c) => <th key={c.key} className={`px-3 py-2.5 first:pl-5 last:pr-5 ${numeric(c.type) ? 'text-right' : ''}`}>{c.label}</th>)}</tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">

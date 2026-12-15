@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Building2, FileText, Inbox, ListChecks, Search } from 'lucide-react';
 import { supabase, unwrap } from '@/lib/supabase';
 import { formatCnpj, formatDate } from '@/lib/format';
+import { Kbd } from '@/components/ui';
 import { DocStatusBadge, RequestStatusBadge, TaskStatusBadge } from '../StatusBadge';
 import type { DocumentStatus, RequestStatus, TaskStatus } from '@/lib/types';
 
@@ -20,9 +21,22 @@ export function GlobalSearch() {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const listId = useId();
+  const input = useRef<HTMLInputElement>(null);
+  const mac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
   const navigate = useNavigate();
 
   useEffect(() => { const t = setTimeout(() => setDebounced(q.trim()), 250); return () => clearTimeout(t); }, [q]);
+  // Atalho: Ctrl/⌘ K em qualquer lugar; "/" quando não se está digitando.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const typing = e.target instanceof HTMLElement && (e.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName));
+      if (((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') || (e.key === '/' && !typing)) {
+        e.preventDefault(); input.current?.focus(); input.current?.select();
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, []);
   useEffect(() => {
     const close = (e: MouseEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false); };
     document.addEventListener('mousedown', close);
@@ -39,9 +53,11 @@ export function GlobalSearch() {
   const empty = data && !data.companies?.length && !data.documents?.length && !data.tasks?.length && !data.requests?.length;
 
   return (
-    <div ref={ref} className="relative w-full max-w-xl">
+    <div ref={ref} className="relative w-full max-w-md">
       <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" aria-hidden />
       <input
+        ref={input}
+        aria-keyshortcuts={mac ? 'Meta+K /' : 'Control+K /'}
         type="search"
         role="combobox"
         aria-expanded={open && debounced.length >= 2}
@@ -53,10 +69,11 @@ export function GlobalSearch() {
         value={q}
         onChange={(e) => { setQ(e.target.value); setOpen(true); }}
         onFocus={() => setOpen(true)}
-        placeholder="Pesquisar empresa, CNPJ, documento, protocolo…"
-        className="min-h-11 w-full rounded-lg border border-control bg-slate-50 py-2 pl-9 pr-3 text-base transition-colors placeholder:text-slate-500 focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-100 sm:min-h-10 sm:text-sm"
+        placeholder="Buscar empresa, CNPJ, documento ou protocolo"
+        className="min-h-11 w-full rounded-md border border-slate-200 bg-slate-50 py-1.5 pl-9 pr-3 text-base transition-colors duration-fast placeholder:text-slate-500 hover:border-slate-300 focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-[3px] focus:ring-brand-500/15 sm:min-h-9 sm:pr-16 sm:text-sm [&::-webkit-search-cancel-button]:hidden"
         aria-label="Pesquisa global"
       />
+      {!q && <span className="pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 items-center gap-1 sm:flex" aria-hidden><Kbd>{mac ? '⌘' : 'Ctrl'}</Kbd><Kbd>K</Kbd></span>}
       {open && debounced.length >= 2 && (
         <div id={listId} aria-busy={isFetching} className="animate-pop-in absolute left-0 right-0 top-full z-drawer mt-2 max-h-[70dvh] overflow-y-auto overscroll-contain rounded-lg border border-line bg-white p-2 shadow-overlay">
           <p className="sr-only" aria-live="polite">{isFetching ? 'Pesquisando' : data ? 'Resultados atualizados' : ''}</p>
@@ -104,7 +121,7 @@ export function GlobalSearch() {
 function Group({ icon, title, children }: { icon: React.ReactNode; title: string; children: React.ReactNode }) {
   return (
     <div className="mb-1">
-      <p className="flex items-center gap-1.5 px-2 pb-1 pt-2 text-xs font-semibold uppercase tracking-wide text-slate-500">{icon}{title}</p>
+      <p className="flex items-center gap-1.5 px-2 pb-1 pt-2 text-13 font-medium text-slate-500">{icon}{title}</p>
       {children}
     </div>
   );

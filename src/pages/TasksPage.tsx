@@ -83,7 +83,7 @@ export default function TasksPage() {
           <>
             <div className="-mx-5 overflow-x-auto">
               <table className="w-full min-w-[800px] text-sm">
-                <thead className="border-y border-slate-100 bg-slate-50 text-left text-xs font-medium uppercase tracking-wide text-slate-500">
+                <thead className="border-b border-line bg-white text-left text-13 font-medium text-slate-500">
                   <tr><th className="px-5 py-2.5">Documento / empresa</th><th className="px-3 py-2.5">Vencimento</th><th className="px-3 py-2.5">Prazo</th><th className="px-3 py-2.5">Responsável</th><th className="px-3 py-2.5">Prioridade</th><th className="px-5 py-2.5">Situação</th></tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">

@@ -144,7 +144,7 @@ export function CompanyFormModal({ open, onClose, company, onSaved }:
 
         <div>
           <div className="mb-2 flex items-center justify-between">
-            <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">Sócios</h3>
+            <h3 className="text-13 font-medium text-slate-500">Sócios</h3>
             <Button type="button" variant="ghost" onClick={() => set('socios', [...form.socios, { nome: '' }])}><Plus className="h-4 w-4" /> Adicionar sócio</Button>
           </div>
           {form.socios.length === 0 && <p className="text-sm text-slate-500">Nenhum sócio informado.</p>}
@@ -190,7 +190,7 @@ export function CompanyFormModal({ open, onClose, company, onSaved }:
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <fieldset>
-      <legend className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">{title}</legend>
+      <legend className="mb-2 text-13 font-medium text-slate-500">{title}</legend>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">{children}</div>
     </fieldset>
   );

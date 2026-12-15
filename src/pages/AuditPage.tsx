@@ -61,7 +61,7 @@ export default function AuditPage() {
           <>
             <div className="-mx-5 overflow-x-auto">
               <table className="w-full min-w-[800px] text-sm">
-                <thead className="border-y border-slate-100 bg-slate-50 text-left text-xs font-medium uppercase tracking-wide text-slate-500">
+                <thead className="border-b border-line bg-white text-left text-13 font-medium text-slate-500">
                   <tr><th className="px-5 py-2.5">Data</th><th className="px-3 py-2.5">Usuário</th><th className="px-3 py-2.5">Ação</th><th className="px-3 py-2.5">Registro</th><th className="px-5 py-2.5">Detalhes</th></tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">

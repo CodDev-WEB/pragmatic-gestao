@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft, MessageCircle, Pencil, Plus } from 'lucide-react';
+import { MessageCircle, Pencil, Plus } from 'lucide-react';
 import { supabase, unwrap } from '@/lib/supabase';
-import { Badge, Button, Card, EmptyState, ErrorBox, InfoRow, Spinner, Tabs } from '@/components/ui';
+import { Badge, Button, Card, EmptyState, ErrorBox, InfoRow, Spinner, Tabs, Breadcrumbs } from '@/components/ui';
 import { DocStatusBadge, PriorityBadge, TaskStatusBadge } from '@/components/StatusBadge';
 import { DocumentsTable } from '@/components/DocumentsTable';
 import { DocumentFormModal } from '@/components/DocumentFormModal';
@@ -93,11 +93,11 @@ export default function CompanyDetailPage() {
 
   return (
     <>
-      <button onClick={() => navigate('/empresas')} className="mb-4 flex items-center gap-1 text-sm text-slate-500 hover:text-slate-700"><ArrowLeft className="h-4 w-4" /> Empresas</button>
+      <Breadcrumbs items={[{ label: 'Empresas', to: '/empresas' }, { label: c.razao_social }]} />
       <div className="mb-5 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-xl font-semibold text-slate-900">{c.razao_social}</h1>
+            <h1 className="text-2xl font-semibold tracking-[-0.02em] text-slate-900">{c.razao_social}</h1>
             {c.is_demo && <Badge tone="violet">Demonstração</Badge>}
             <Badge tone={c.contract_status === 'ativo' ? 'green' : 'slate'}>{CONTRACT_LABEL[c.contract_status]}</Badge>
           </div>

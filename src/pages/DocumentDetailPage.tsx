@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Archive, ArrowLeft, Download, ExternalLink, Eye, Pencil, Upload, ClipboardPlus, CheckCircle2, XCircle, MessageCircle } from 'lucide-react';
+import { Archive, Download, ExternalLink, Eye, Pencil, Upload, ClipboardPlus, CheckCircle2, XCircle, MessageCircle } from 'lucide-react';
 import { supabase, unwrap } from '@/lib/supabase';
 import { openVersion } from '@/lib/files';
-import { Badge, Button, Card, ErrorBox, Field, InfoRow, Input, Modal, Select, Spinner, Textarea } from '@/components/ui';
+import { Badge, Button, Card, ErrorBox, Field, InfoRow, Input, Modal, Select, Spinner, Textarea, Breadcrumbs } from '@/components/ui';
 import { DocStatusBadge, TaskStatusBadge } from '@/components/StatusBadge';
 import { DocumentFormModal } from '@/components/DocumentFormModal';
 import { UploadVersionModal } from '@/components/UploadVersionModal';
@@ -64,11 +64,11 @@ export default function DocumentDetailPage() {
 
   return (
     <>
-      <button onClick={() => navigate(-1)} className="mb-4 flex items-center gap-1 text-sm text-slate-500 hover:text-slate-700"><ArrowLeft className="h-4 w-4" /> Voltar</button>
+      <Breadcrumbs items={[{ label: 'Empresas', to: '/empresas' }, { label: d.razao_social, to: `/empresas/${d.company_id}` }, { label: d.title }]} />
       <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div>
           <p className="text-xs font-medium uppercase tracking-wide text-slate-500">{GROUP_LABEL[d.category_group]} · {d.category_name}</p>
-          <h1 className="mt-1 text-xl font-semibold text-slate-900">{d.title}</h1>
+          <h1 className="mt-1 text-2xl font-semibold tracking-[-0.02em] text-slate-900">{d.title}</h1>
           <Link to={`/empresas/${d.company_id}`} className="text-sm text-brand-700 hover:underline">{d.razao_social} · {formatCnpj(d.cnpj)}</Link>
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <DocStatusBadge status={d.status} />

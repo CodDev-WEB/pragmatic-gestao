@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, MessageCircle } from 'lucide-react';
+import { MessageCircle } from 'lucide-react';
 import { supabase, unwrap } from '@/lib/supabase';
-import { Button, Card, ErrorBox, Field, InfoRow, Input, Modal, Select, Spinner, Textarea } from '@/components/ui';
+import { Button, Card, ErrorBox, Field, InfoRow, Input, Modal, Select, Spinner, Textarea, Breadcrumbs } from '@/components/ui';
 import { DocStatusBadge, RequestStatusBadge, TaskStatusBadge } from '@/components/StatusBadge';
 import { RequestThread } from '@/components/RequestThread';
 import { WhatsAppSendModal } from '@/components/WhatsAppSendModal';
@@ -18,7 +18,6 @@ const NEEDS_MESSAGE: RequestStatus[] = ['nao_emitida', 'aguardando_cliente', 'ag
 
 export default function RequestDetailPage() {
   const { id } = useParams<{ id: string }>();
-  const navigate = useNavigate();
   const qc = useQueryClient();
   const staff = useStaff();
   const [statusModal, setStatusModal] = useState(false);
@@ -52,11 +51,11 @@ export default function RequestDetailPage() {
 
   return (
     <>
-      <button onClick={() => navigate(-1)} className="mb-4 flex items-center gap-1 text-sm text-slate-500 hover:text-slate-700"><ArrowLeft className="h-4 w-4" /> Voltar</button>
+      <Breadcrumbs items={[{ label: 'Solicitações', to: '/solicitacoes' }, { label: r.protocol }]} />
       <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div>
           <p className="font-mono text-xs text-slate-500">Protocolo {r.protocol}</p>
-          <h1 className="mt-1 text-xl font-semibold text-slate-900">{r.document_label}</h1>
+          <h1 className="mt-1 text-2xl font-semibold tracking-[-0.02em] text-slate-900">{r.document_label}</h1>
           <Link to={`/empresas/${r.company_id}`} className="text-sm text-brand-700 hover:underline">{r.razao_social} · {formatCnpj(r.cnpj)}</Link>
           <div className="mt-2"><RequestStatusBadge status={r.status} /></div>
         </div>

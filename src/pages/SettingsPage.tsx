@@ -43,7 +43,7 @@ function CategoriesTab() {
       <p className="mb-4 text-xs text-slate-500">A regra da categoria é o padrão. Cada documento pode ter antecedência, alerta e modalidade próprios.</p>
       <div className="-mx-5 overflow-x-auto">
         <table className="w-full min-w-[760px] text-sm">
-          <thead className="border-y border-slate-100 bg-slate-50 text-left text-xs font-medium uppercase tracking-wide text-slate-500">
+          <thead className="border-b border-line bg-white text-left text-13 font-medium text-slate-500">
             <tr><th className="px-5 py-2.5">Categoria</th><th className="px-3 py-2.5">Grupo</th><th className="px-3 py-2.5">Regra padrão</th><th className="px-3 py-2.5">Antecedência</th><th className="px-3 py-2.5">Alerta</th><th className="px-5 py-2.5"></th></tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
@@ -125,7 +125,7 @@ function CategoryModal({ category, rule, onClose }: { category: Category | null;
           </div>
         </div>
         <fieldset className="rounded-md border border-slate-200 p-4">
-          <legend className="px-1 text-xs font-semibold uppercase tracking-wide text-slate-500">Regra de renovação padrão</legend>
+          <legend className="px-1 text-13 font-medium text-slate-500">Regra de renovação padrão</legend>
           <div className="grid gap-3 sm:grid-cols-3">
             <Field label="Modalidade" className="sm:col-span-3" hint={MODE_HELP[r.renewal_mode]}>
               <Select value={r.renewal_mode} onChange={(e) => setR({ ...r, renewal_mode: e.target.value as RenewalMode })}>
@@ -175,7 +175,7 @@ function PermissionsTab() {
       {save.error && <div className="mb-3"><ErrorBox error={save.error} /></div>}
       <div className="-mx-5 overflow-x-auto">
         <table className="w-full min-w-[640px] text-sm">
-          <thead className="border-y border-slate-100 bg-slate-50 text-left text-xs font-medium uppercase tracking-wide text-slate-500">
+          <thead className="border-b border-line bg-white text-left text-13 font-medium text-slate-500">
             <tr><th className="px-5 py-2.5">Perfil</th>{GROUPS.map((g) => <th key={g} className="px-3 py-2.5 text-center">{GROUP_LABEL[g]}</th>)}</tr>
           </thead>
           <tbody className="divide-y divide-slate-100">

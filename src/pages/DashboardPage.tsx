@@ -91,7 +91,7 @@ export default function DashboardPage() {
         </StatGroup>
       </div>
 
-      <div className="mt-4 grid gap-4 xl:grid-cols-3">
+      <div className="mt-4 grid items-start gap-4 xl:grid-cols-3">
         <Card className="xl:col-span-2" title={<span className="flex items-center gap-2"><AlertTriangle className="h-4 w-4 text-amber-600" aria-hidden /> Requer atenção</span>}
           actions={<Button variant="ghost" onClick={() => navigate('/certidoes')}>Ver todos</Button>}>
           {alerts.isLoading ? <Spinner /> : alerts.error ? <ErrorBox error={alerts.error} /> : alerts.data!.length === 0 ? (
@@ -119,7 +119,7 @@ export default function DashboardPage() {
               <div className="h-48" role="img" aria-label={`Situação dos documentos: ${pie.map((p) => `${p.name} ${p.value}`).join(', ')}.`}>
                 <ResponsiveContainer>
                   <PieChart>
-                    <Pie data={pie} dataKey="value" nameKey="name" innerRadius={45} outerRadius={75} paddingAngle={2} stroke="#fff" strokeWidth={2}>
+                    <Pie data={pie} dataKey="value" nameKey="name" innerRadius={52} outerRadius={72} animationDuration={500} paddingAngle={2} stroke="#fff" strokeWidth={2}>
                       {pie.map((p) => <Cell key={p.key} fill={STATUS_COLOR[p.key]} />)}
                     </Pie>
                     <Tooltip cursor={{ fill: '#eef4f8' }} contentStyle={{ borderRadius: 12, borderColor: '#e2e8f0', fontSize: 13 }} />
@@ -139,7 +139,7 @@ export default function DashboardPage() {
         </Card>
       </div>
 
-      <div className="mt-4 grid gap-4 xl:grid-cols-2">
+      <div className="mt-4 grid items-start gap-4 xl:grid-cols-2">
         <Card title={<span className="flex items-center gap-2"><CalendarClock className="h-4 w-4 text-sky-600" aria-hidden /> Próximas renovações</span>}
           actions={<Button variant="ghost" onClick={() => navigate('/tarefas')}>Central de tarefas</Button>}>
           {tasks.isLoading ? <Spinner /> : tasks.error ? <ErrorBox error={tasks.error} /> : tasks.data!.length === 0 ? (
@@ -168,11 +168,11 @@ export default function DashboardPage() {
             <div className="h-64" role="img" aria-label={`Documentos por categoria: ${s.by_category.map((c) => `${c.name} ${c.total}`).join(', ')}.`}>
               <ResponsiveContainer>
                 <BarChart data={s.by_category} layout="vertical" margin={{ left: 10, right: 16 }}>
-                  <CartesianGrid horizontal={false} stroke="#e2e8f0" />
-                  <XAxis type="number" allowDecimals={false} tick={{ fontSize: 12, fill: '#475569' }} />
-                  <YAxis type="category" dataKey="name" width={130} tick={{ fontSize: 12, fill: '#475569' }} />
+                  <CartesianGrid horizontal={false} stroke="#eef1f4" />
+                  <XAxis type="number" allowDecimals={false} tick={{ fontSize: 12, fill: '#5f6a76' }} axisLine={false} tickLine={false} />
+                  <YAxis type="category" dataKey="name" width={130} tick={{ fontSize: 12, fill: '#5f6a76' }} axisLine={false} tickLine={false} />
                   <Tooltip cursor={{ fill: '#eef4f8' }} contentStyle={{ borderRadius: 12, borderColor: '#e2e8f0', fontSize: 13 }} />
-                  <Bar dataKey="total" name="Documentos" fill="#1b4a6b" radius={[0, 4, 4, 0]} />
+                  <Bar dataKey="total" name="Documentos" fill="#1b4a6b" radius={[0, 4, 4, 0]} maxBarSize={28} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -184,12 +184,12 @@ export default function DashboardPage() {
             <div className="h-64" role="img" aria-label={`Solicitações nas últimas ${s.requests_by_week.length} semanas: ${s.requests_by_week.reduce((a, w) => a + w.abertas, 0)} abertas e ${s.requests_by_week.reduce((a, w) => a + w.atendidas, 0)} atendidas.`}>
               <ResponsiveContainer>
                 <BarChart data={s.requests_by_week}>
-                  <CartesianGrid vertical={false} stroke="#e2e8f0" />
-                  <XAxis dataKey="week" tick={{ fontSize: 12, fill: '#475569' }} />
-                  <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: '#475569' }} />
+                  <CartesianGrid vertical={false} stroke="#eef1f4" />
+                  <XAxis dataKey="week" tick={{ fontSize: 12, fill: '#5f6a76' }} axisLine={false} tickLine={false} />
+                  <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: '#5f6a76' }} axisLine={false} tickLine={false} />
                   <Tooltip cursor={{ fill: '#eef4f8' }} contentStyle={{ borderRadius: 12, borderColor: '#e2e8f0', fontSize: 13 }} />
-                  <Bar dataKey="abertas" name="Abertas" fill="#1b4a6b" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="atendidas" name="Atendidas" fill="#9a6b33" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="abertas" name="Abertas" fill="#1b4a6b" radius={[4, 4, 0, 0]} maxBarSize={28} />
+                  <Bar dataKey="atendidas" name="Atendidas" fill="#9a6b33" radius={[4, 4, 0, 0]} maxBarSize={28} />
                   <Legend iconType="square" iconSize={10} wrapperStyle={{ fontSize: 12 }} formatter={(v) => <span style={{ color: '#334155' }}>{v}</span>} />
                 </BarChart>
               </ResponsiveContainer>
@@ -217,12 +217,12 @@ export default function DashboardPage() {
             <div className="h-64" role="img" aria-label={`Produtividade: ${s.productivity.map((p) => `${p.name}, ${p.done} concluídas e ${p.open} em aberto`).join('; ')}.`}>
               <ResponsiveContainer>
                 <BarChart data={s.productivity}>
-                  <CartesianGrid vertical={false} stroke="#e2e8f0" />
-                  <XAxis dataKey="name" tick={{ fontSize: 12, fill: '#475569' }} />
-                  <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: '#475569' }} />
+                  <CartesianGrid vertical={false} stroke="#eef1f4" />
+                  <XAxis dataKey="name" tick={{ fontSize: 12, fill: '#5f6a76' }} axisLine={false} tickLine={false} />
+                  <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: '#5f6a76' }} axisLine={false} tickLine={false} />
                   <Tooltip cursor={{ fill: '#eef4f8' }} contentStyle={{ borderRadius: 12, borderColor: '#e2e8f0', fontSize: 13 }} />
-                  <Bar dataKey="done" name="Concluídas (30 dias)" fill="#1b4a6b" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="open" name="Em aberto" fill="#9a6b33" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="done" name="Concluídas (30 dias)" fill="#1b4a6b" radius={[4, 4, 0, 0]} maxBarSize={28} />
+                  <Bar dataKey="open" name="Em aberto" fill="#9a6b33" radius={[4, 4, 0, 0]} maxBarSize={28} />
                   <Legend iconType="square" iconSize={10} wrapperStyle={{ fontSize: 12 }} formatter={(v) => <span style={{ color: '#334155' }}>{v}</span>} />
                 </BarChart>
               </ResponsiveContainer>

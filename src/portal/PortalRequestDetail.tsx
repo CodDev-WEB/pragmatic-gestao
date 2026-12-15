@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft, Download } from 'lucide-react';
+import { Download } from 'lucide-react';
 import { supabase, unwrap } from '@/lib/supabase';
-import { Button, Card, ErrorBox, InfoRow, Spinner } from '@/components/ui';
+import { Button, Card, ErrorBox, InfoRow, Spinner, Breadcrumbs } from '@/components/ui';
 import { ClientDocStatusBadge, RequestStatusBadge } from '@/components/StatusBadge';
 import { RequestThread } from '@/components/RequestThread';
 import { CLOSED_REQUEST_STATUSES } from '@/lib/labels';
@@ -41,10 +41,10 @@ export default function PortalRequestDetail() {
 
   return (
     <>
-      <Link to="/solicitacoes" className="mb-4 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-700"><ArrowLeft className="h-4 w-4" /> Minhas solicitações</Link>
+      <Breadcrumbs items={[{ label: 'Solicitações', to: '/solicitacoes' }, { label: r.protocol }]} />
       <div className="mb-5">
         <p className="font-mono text-xs text-slate-500">Protocolo {r.protocol}</p>
-        <h1 className="mt-1 text-xl font-semibold text-slate-900">{name}</h1>
+        <h1 className="mt-1 text-2xl font-semibold tracking-[-0.02em] text-slate-900">{name}</h1>
         <div className="mt-2"><RequestStatusBadge status={r.status} /></div>
       </div>
       <div className="grid gap-6 lg:grid-cols-3">

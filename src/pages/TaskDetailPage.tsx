@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Building2, ExternalLink, Play, Upload } from 'lucide-react';
+import { Building2, ExternalLink, Play, Upload } from 'lucide-react';
 import { supabase, unwrap } from '@/lib/supabase';
-import { Button, Card, ErrorBox, Field, InfoRow, Input, Modal, Select, Spinner, Textarea } from '@/components/ui';
+import { Button, Card, ErrorBox, Field, InfoRow, Input, Modal, Select, Spinner, Textarea, Breadcrumbs } from '@/components/ui';
 import { DocStatusBadge, PriorityBadge, TaskStatusBadge } from '@/components/StatusBadge';
 import { UploadVersionModal } from '@/components/UploadVersionModal';
 import { formatCnpj, formatDate, formatDateTime, todayISO } from '@/lib/format';
@@ -16,7 +16,6 @@ const RESULT_STATUSES: TaskStatus[] = ['em_andamento', 'aguardando_cliente', 'ag
 
 export default function TaskDetailPage() {
   const { id } = useParams<{ id: string }>();
-  const navigate = useNavigate();
   const qc = useQueryClient();
   const { profile } = useAuth();
   const staff = useStaff();
@@ -68,11 +67,11 @@ export default function TaskDetailPage() {
 
   return (
     <>
-      <button onClick={() => navigate(-1)} className="mb-4 flex items-center gap-1 text-sm text-slate-500 hover:text-slate-700"><ArrowLeft className="h-4 w-4" /> Voltar</button>
+      <Breadcrumbs items={[{ label: 'Central de tarefas', to: '/tarefas' }, { label: t.document_title }]} />
       <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div>
           <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Tarefa de renovação · {t.origin === 'automatica' ? 'criada automaticamente' : 'manual'}</p>
-          <h1 className="mt-1 text-xl font-semibold text-slate-900">{t.document_title}</h1>
+          <h1 className="mt-1 text-2xl font-semibold tracking-[-0.02em] text-slate-900">{t.document_title}</h1>
           <Link to={`/empresas/${t.company_id}`} className="text-sm text-brand-700 hover:underline">{t.razao_social} · {formatCnpj(t.cnpj)}</Link>
           <div className="mt-2 flex flex-wrap gap-2"><TaskStatusBadge status={t.status} /><PriorityBadge priority={t.priority} />{t.is_overdue && <span className="text-xs font-medium text-red-600">Atrasada</span>}</div>
         </div>

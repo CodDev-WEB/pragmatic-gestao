@@ -52,40 +52,39 @@ function PortalLayout() {
   return (
     <div className="min-h-screen min-h-dvh bg-canvas">
       <SkipLink />
-      <header className="border-b-2 border-gold-300 bg-brand-900 text-white">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-3 sm:px-6">
-          <Brand tone="dark" subtitle="Portal do cliente" className="mr-auto" />
-          <NotificationsBell variant="dark" />
-          <span className="hidden text-sm text-brand-100 sm:inline">{profile?.full_name}</span>
-          <IconButton label="Sair" onClick={signOut} className="!text-brand-100 hover:bg-white/10 hover:!text-white"><LogOut aria-hidden /></IconButton>
+      <header className="sticky top-0 z-header border-b border-line bg-white/90 backdrop-blur supports-[backdrop-filter]:bg-white/80">
+        <div className="mx-auto flex h-header max-w-content items-center gap-2 px-4 sm:px-8">
+          <Brand tone="light" size="sm" subtitle="Portal do cliente" className="mr-auto" />
+          <span className="hidden text-sm text-slate-600 sm:inline">{profile?.full_name}</span>
+          <NotificationsBell />
+          <IconButton label="Sair" onClick={signOut}><LogOut aria-hidden /></IconButton>
         </div>
-        <div className="mx-auto max-w-6xl px-4 pb-4 sm:px-6">
-          {companies.length > 1 ? (
-            <Select aria-label="Empresa" className="max-w-md !border-white/60 !bg-white/10 !text-white focus:!ring-white/40 [&>option]:text-slate-800"
-              value={company?.id ?? ''} onChange={(e) => setCompanyId(e.target.value)}>
-              {companies.map((c) => <option key={c.id} value={c.id}>{c.razao_social}</option>)}
-            </Select>
-          ) : (
-            <p className="text-xl font-semibold tracking-tight">{company?.razao_social}</p>
-          )}
-          <p className="mt-1 text-xs text-brand-200">CNPJ {formatCnpj(company?.cnpj)}{company?.municipio && ` · ${company.municipio}/${company.uf}`}</p>
-        </div>
-        <nav aria-label="Menu do portal" className="mx-auto flex max-w-6xl gap-1 overflow-x-auto px-2 sm:px-4">
+        <nav aria-label="Menu do portal" className="mx-auto flex max-w-content gap-1 overflow-x-auto px-2 sm:px-6">
           {nav.map((n) => (
             <NavLink key={n.to} to={n.to} end={n.end}
-              className={({ isActive }) => clsx('inline-flex min-h-11 items-center whitespace-nowrap rounded-t-lg px-3 text-sm font-medium sm:px-4 transition-colors',
-                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-gold-300',
-                isActive ? 'bg-canvas text-brand-900' : 'text-brand-100 hover:bg-white/10 hover:text-white')}>
+              className={({ isActive }) => clsx('-mb-px inline-flex min-h-11 items-center whitespace-nowrap border-b-2 px-3 text-sm transition-colors duration-fast sm:min-h-10',
+                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-500',
+                isActive ? 'border-brand-900 font-medium text-slate-900' : 'border-transparent text-slate-500 hover:text-slate-900')}>
               {'short' in n && n.short ? <><span className="sm:hidden">{n.short}</span><span className="hidden sm:inline">{n.label}</span></> : n.label}
             </NavLink>
           ))}
         </nav>
       </header>
-      <main id="conteudo" tabIndex={-1} className="mx-auto max-w-6xl px-4 py-6 outline-none sm:px-6">
+      <div className="mx-auto max-w-content px-4 pt-8 sm:px-8">
+        {companies.length > 1 ? (
+          <Select aria-label="Empresa" className="max-w-md" value={company?.id ?? ''} onChange={(e) => setCompanyId(e.target.value)}>
+            {companies.map((c) => <option key={c.id} value={c.id}>{c.razao_social}</option>)}
+          </Select>
+        ) : (
+          <p className="text-sm font-medium text-slate-900">{company?.razao_social}</p>
+        )}
+        <p className="mt-0.5 text-13 text-slate-500">CNPJ {formatCnpj(company?.cnpj)}{company?.municipio && ` · ${company.municipio}/${company.uf}`}</p>
+      </div>
+      <main id="conteudo" tabIndex={-1} className="mx-auto max-w-content px-4 py-6 outline-none sm:px-8">
         {company && <Suspense fallback={<Spinner />}><Outlet key={company.id} /></Suspense>}
       </main>
-      <footer className="mx-auto max-w-6xl px-4 pb-8 text-xs text-slate-500 sm:px-6">
-        PRAGMATIC – Contabilidade, Perícia e Auditoria · Seus acessos e downloads são registrados para sua segurança.
+      <footer className="mx-auto max-w-content border-t border-line px-4 py-6 text-xs text-slate-500 sm:px-8">
+        PRAGMATIC Contabilidade, Perícia e Auditoria. Acessos e downloads ficam registrados.
       </footer>
     </div>
   );

@@ -191,7 +191,7 @@ export function DocumentFormModal({ open, onClose, companyId, document, onSaved 
         </div>
 
         <fieldset className="rounded-md border border-slate-200 p-4">
-          <legend className="px-1 text-xs font-semibold uppercase tracking-wide text-slate-500">Regra de renovação</legend>
+          <legend className="px-1 text-13 font-medium text-slate-500">Regra de renovação</legend>
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label="Modalidade" required error={errors.renewal_mode} className="sm:col-span-2"
               hint={f.renewal_mode ? MODE_HELP[f.renewal_mode] : 'Escolha a categoria para carregar a regra padrão.'}>

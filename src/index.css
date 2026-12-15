@@ -81,24 +81,30 @@
   }
 }
 
-/* Bobina da calculadora (tela de login): o estado final é o padrão, então movimento reduzido mostra a fita pronta. */
+/* Bobina da calculadora (tela de login): imprime, para 5 s, o papel sai por cima e recomeça.
+   Com movimento reduzido não há animação e a fita aparece completa (estado padrão). */
 @keyframes tape-feed {
   0.00% { transform: translateY(210px); }
-  5.71% { transform: translateY(180px); }
-  14.29% { transform: translateY(180px); }
-  20.00% { transform: translateY(150px); }
-  28.57% { transform: translateY(150px); }
-  34.29% { transform: translateY(120px); }
-  42.86% { transform: translateY(120px); }
-  48.57% { transform: translateY(90px); }
-  57.14% { transform: translateY(90px); }
-  62.86% { transform: translateY(60px); }
-  71.43% { transform: translateY(60px); }
-  77.14% { transform: translateY(30px); }
-  85.71% { transform: translateY(30px); }
-  91.43% { transform: translateY(0px); }
-  100% { transform: translateY(0); }
+  2.20% { transform: translateY(180px); }
+  5.49% { transform: translateY(180px); }
+  7.69% { transform: translateY(150px); }
+  10.99% { transform: translateY(150px); }
+  13.19% { transform: translateY(120px); }
+  16.48% { transform: translateY(120px); }
+  18.68% { transform: translateY(90px); }
+  21.98% { transform: translateY(90px); }
+  24.18% { transform: translateY(60px); }
+  27.47% { transform: translateY(60px); }
+  29.67% { transform: translateY(30px); }
+  32.97% { transform: translateY(30px); }
+  35.16% { transform: translateY(0px); }
+  93.41% { transform: translateY(0); animation-timing-function: cubic-bezier(0.4, 0, 1, 1); }
+  100% { transform: translateY(-304px); }
 }
 .tape-feed {
-  animation: tape-feed 3.5s cubic-bezier(0.2, 0, 0, 1) 0.6s both;
+  animation: tape-feed 9.1s cubic-bezier(0.2, 0, 0, 1) 0.6s infinite backwards;
+}
+.tape-paused .tape-feed { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .tape-feed { animation-name: none !important; }
 }

@@ -1,8 +1,8 @@
 import { Suspense } from 'react';
 import { Brand } from '@/components/layout/Brand';
-import { NavLink, Navigate, Outlet, Route, Routes } from 'react-router-dom';
+import { NavLink, Navigate, Outlet, Route, Routes, useNavigate } from 'react-router-dom';
 import { clsx } from 'clsx';
-import { LogOut } from 'lucide-react';
+import { LogOut, UserRound } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { ErrorBox, IconButton, Select, Spinner } from '@/components/ui';
 import { SkipLink, useRouteFocus } from '@/components/layout/a11y';
@@ -15,6 +15,7 @@ import PortalDocuments from './PortalDocuments';
 import PortalRequests from './PortalRequests';
 import PortalRequestDetail from './PortalRequestDetail';
 import PortalContacts from './PortalContacts';
+import AccountPage from '@/pages/AccountPage';
 
 export default function PortalApp() {
   return (
@@ -26,6 +27,7 @@ export default function PortalApp() {
           <Route path="solicitacoes" element={<PortalRequests />} />
           <Route path="solicitacoes/:id" element={<PortalRequestDetail />} />
           <Route path="contatos" element={<PortalContacts />} />
+          <Route path="minha-conta" element={<AccountPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>
@@ -35,6 +37,7 @@ export default function PortalApp() {
 
 function PortalLayout() {
   const { profile, signOut } = useAuth();
+  const navigate = useNavigate();
   const { companies, company, setCompanyId, loading, error } = usePortal();
   useRouteFocus();
 
@@ -57,6 +60,7 @@ function PortalLayout() {
           <Brand tone="light" size="sm" subtitle="Portal do cliente" className="mr-auto" />
           <span className="hidden text-sm text-slate-600 sm:inline">{profile?.full_name}</span>
           <NotificationsBell />
+          <IconButton label="Minha conta" onClick={() => navigate('/minha-conta')}><UserRound aria-hidden /></IconButton>
           <IconButton label="Sair" onClick={signOut}><LogOut aria-hidden /></IconButton>
         </div>
         <nav aria-label="Menu do portal" className="mx-auto flex max-w-content gap-1 overflow-x-auto px-2 sm:px-6">

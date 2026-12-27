@@ -6,6 +6,7 @@ import { AppLayout } from './components/layout/AppLayout';
 import { Button, Spinner } from './components/ui';
 import LoginPage from './pages/LoginPage';
 import ClientPendingPage from './pages/ClientPendingPage';
+import ResetPasswordPage from './pages/ResetPasswordPage';
 const DashboardPage = lazy(() => import('./pages/DashboardPage'));
 const CompaniesPage = lazy(() => import('./pages/CompaniesPage'));
 const CompanyDetailPage = lazy(() => import('./pages/CompanyDetailPage'));
@@ -22,9 +23,10 @@ const PortalApp = lazy(() => import('./portal/PortalApp'));
 const WhatsAppPage = lazy(() => import('./pages/WhatsAppPage'));
 const ReportsPage = lazy(() => import('./pages/ReportsPage'));
 const SharePage = lazy(() => import('./pages/SharePage'));
+const AccountPage = lazy(() => import('./pages/AccountPage'));
 
 export default function App() {
-  const { session, profile, loading, profileError, reloadProfile, signOut } = useAuth();
+  const { session, profile, loading, profileError, reloadProfile, signOut, recovering } = useAuth();
   const { pathname } = useLocation();
 
   if (!isConfigured) {
@@ -39,6 +41,7 @@ export default function App() {
   if (pathname.startsWith('/d/')) return <Suspense fallback={<Spinner />}><Routes><Route path="/d/:token" element={<SharePage />} /></Routes></Suspense>;
   if (loading) return <Spinner />;
   if (!session) return <Routes><Route path="*" element={<LoginPage />} /></Routes>;
+  if (recovering) return <ResetPasswordPage />;
   if (!profile && profileError) {
     return (
       <div role="alert" className="mx-auto max-w-md p-10 text-center text-sm text-slate-700">
@@ -72,6 +75,7 @@ export default function App() {
         <Route path="solicitacoes/:id" element={<RequestDetailPage />} />
         <Route path="whatsapp" element={<WhatsAppPage />} />
         <Route path="relatorios" element={<ReportsPage />} />
+        <Route path="minha-conta" element={<AccountPage />} />
         {isAdmin && <Route path="usuarios" element={<UsersPage />} />}
         {isAdmin && <Route path="auditoria" element={<AuditPage />} />}
         {isAdmin && <Route path="configuracoes" element={<SettingsPage />} />}

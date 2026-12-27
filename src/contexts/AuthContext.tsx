@@ -11,7 +11,17 @@ interface AuthState {
   signIn: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
   reloadProfile: () => Promise<void>;
+  /** A pessoa chegou pelo link de "Esqueci minha senha" e precisa definir uma senha nova. */
+  recovering: boolean;
+  finishRecovery: () => void;
 }
+
+export const RECOVERY_PATH = '/redefinir-senha';
+const RECOVERY_KEY = 'pragmatic-recuperacao-senha';
+// Lido antes de o roteador mexer no endereço: o link do e-mail chega em /redefinir-senha#...type=recovery.
+const arrivedByRecoveryLink = typeof window !== 'undefined'
+  && (window.location.pathname === RECOVERY_PATH || /type=recovery/.test(window.location.hash))
+  && !/error/.test(window.location.hash);
 
 const AuthContext = createContext<AuthState | null>(null);
 
@@ -20,6 +30,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
   const [profileError, setProfileError] = useState<string | null>(null);
+  const [recovering, setRecovering] = useState(() => {
+    if (arrivedByRecoveryLink) sessionStorage.setItem(RECOVERY_KEY, '1');
+    return sessionStorage.getItem(RECOVERY_KEY) === '1';
+  });
 
   async function loadProfile(userId: string | undefined) {
     if (!userId) { setProfile(null); setProfileError(null); return; }
@@ -43,8 +57,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       })
       .catch((e) => setProfileError((e as Error).message))
       .finally(() => setLoading(false));
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, s) => {
+    const { data: sub } = supabase.auth.onAuthStateChange((event, s) => {
       setSession(s);
+      if (event === 'PASSWORD_RECOVERY') { sessionStorage.setItem(RECOVERY_KEY, '1'); setRecovering(true); }
+      if (event === 'SIGNED_OUT') { sessionStorage.removeItem(RECOVERY_KEY); setRecovering(false); }
       // Evita chamadas ao Supabase dentro do callback (recomendação da biblioteca).
       setTimeout(() => { void loadProfile(s?.user.id); }, 0);
     });
@@ -59,6 +75,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     },
     async signOut() { await supabase.auth.signOut(); },
     async reloadProfile() { await loadProfile(session?.user.id); },
+    recovering,
+    finishRecovery() {
+      sessionStorage.removeItem(RECOVERY_KEY);
+      setRecovering(false);
+      window.history.replaceState(null, '', '/');
+    },
   };
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

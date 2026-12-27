@@ -1,8 +1,8 @@
 import { Suspense, useRef, useState } from 'react';
-import { NavLink, Outlet } from 'react-router-dom';
+import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { createPortal } from 'react-dom';
 import { clsx } from 'clsx';
-import { BarChart3, Building2, ClipboardList, Inbox, FileText, History, LayoutDashboard, LogOut, Menu, MessageCircle, Settings, ShieldCheck, Users, X, type LucideIcon } from 'lucide-react';
+import { BarChart3, Building2, ClipboardList, Inbox, FileText, History, LayoutDashboard, LogOut, Menu, UserRound, MessageCircle, Settings, ShieldCheck, Users, X, type LucideIcon } from 'lucide-react';
 import { useAuth, usePermissions } from '@/contexts/AuthContext';
 import { ROLE_LABEL } from '@/lib/labels';
 import { IconButton, Spinner, useDialog } from '@/components/ui';
@@ -19,6 +19,7 @@ function BrandMark() {
 
 export function AppLayout() {
   const { profile, signOut } = useAuth();
+  const navigate = useNavigate();
   const { isAdmin } = usePermissions();
   const [mobileOpen, setMobileOpen] = useState(false);
   useRouteFocus();
@@ -89,6 +90,7 @@ export function AppLayout() {
         <GlobalSearch />
         <div className="ml-auto flex items-center gap-1 sm:gap-2">
           <NotificationsBell />
+          <IconButton label="Minha conta" onClick={() => navigate('/minha-conta')}><UserRound aria-hidden /></IconButton>
           <IconButton label="Sair" onClick={signOut}><LogOut aria-hidden /></IconButton>
         </div>
       </header>

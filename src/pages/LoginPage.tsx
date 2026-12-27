@@ -3,7 +3,7 @@ import { Eye, EyeOff } from 'lucide-react';
 import { AddingTape } from '@/components/layout/AddingTape';
 import { Brand } from '@/components/layout/Brand';
 import { Button, Field, Input } from '@/components/ui';
-import { useAuth } from '@/contexts/AuthContext';
+import { RECOVERY_PATH, useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/lib/supabase';
 
 export default function LoginPage() {
@@ -11,7 +11,10 @@ export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [show, setShow] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(() =>
+    /error/.test(window.location.hash) && window.location.pathname === RECOVERY_PATH
+      ? 'O link de redefinição expirou ou já foi usado. Informe seu e-mail e clique em "Esqueci minha senha" para receber outro.'
+      : null);
   const [info, setInfo] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [sending, setSending] = useState(false);
@@ -33,7 +36,7 @@ export default function LoginPage() {
     setError(null); setInfo(null);
     if (!email.trim()) { setError('Informe seu e-mail acima para receber o link de redefinição de senha.'); return; }
     setSending(true);
-    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: window.location.origin });
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: window.location.origin + RECOVERY_PATH });
     setSending(false);
     if (error) setError(error.message); else setInfo('Se o e-mail estiver cadastrado, você receberá um link para redefinir a senha.');
   }

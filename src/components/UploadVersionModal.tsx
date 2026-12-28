@@ -12,13 +12,15 @@ export function UploadVersionModal({ open, onClose, doc, taskId, onDone }:
   const qc = useQueryClient();
   const settings = useSettings();
   const [file, setFile] = useState<File | null>(null);
-  const [issue, setIssue] = useState(todayISO());
-  const [expiry, setExpiry] = useState('');
+  const first = !doc.current_version_id; // primeiro arquivo: aproveita as datas do cadastro
+  const [issue, setIssue] = useState(first ? doc.issue_date ?? todayISO() : todayISO());
+  const [expiry, setExpiry] = useState(first ? doc.expiry_date ?? '' : '');
   const [number, setNumber] = useState('');
   const [notes, setNotes] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
 
-  const blockedUntil = doc.renewal_mode === 'apos_vencimento' && doc.expiry_date && doc.expiry_date >= todayISO() ? doc.expiry_date : null;
+  // A regra B só vale para renovar: o primeiro arquivo de um documento é sempre aceito.
+  const blockedUntil = doc.renewal_mode === 'apos_vencimento' && doc.current_version_id && doc.expiry_date && doc.expiry_date >= todayISO() ? doc.expiry_date : null;
 
   const save = useMutation({
     mutationFn: async () => {
@@ -48,10 +50,10 @@ export function UploadVersionModal({ open, onClose, doc, taskId, onDone }:
   }
 
   return (
-    <Modal open={open} onClose={onClose} title={`Nova versão: ${doc.title}`}
+    <Modal open={open} onClose={onClose} title={doc.current_version_id ? `Nova versão: ${doc.title}` : `Anexar arquivo: ${doc.title}`}
       footer={<>
         <Button variant="secondary" onClick={onClose}>Cancelar</Button>
-        <Button form="version-form" type="submit" loading={save.isPending} disabled={!!blockedUntil}>Anexar e atualizar validade</Button>
+        <Button form="version-form" type="submit" loading={save.isPending} disabled={!!blockedUntil}>{first ? 'Anexar arquivo' : 'Anexar e atualizar validade'}</Button>
       </>}>
       <form id="version-form" onSubmit={submit} className="space-y-4">
         {blockedUntil && (
@@ -59,14 +61,16 @@ export function UploadVersionModal({ open, onClose, doc, taskId, onDone }:
             Regra <strong>renovação após vencimento</strong>: a nova emissão só pode ser registrada a partir do dia seguinte ao vencimento ({formatDate(blockedUntil)}).
           </p>
         )}
-        <p className="rounded-lg bg-slate-50 p-3 text-xs text-slate-600">
-          A versão atual{doc.current_version_number ? ` (v${doc.current_version_number})` : ''} será preservada no histórico. Tarefas de renovação abertas deste documento serão concluídas com esta versão.
-        </p>
+        {doc.current_version_id && (
+          <p className="rounded-lg bg-slate-50 p-3 text-xs text-slate-600">
+            A versão atual{doc.current_version_number ? ` (v${doc.current_version_number})` : ''} será preservada no histórico. Tarefas de renovação abertas deste documento serão concluídas com esta versão.
+          </p>
+        )}
         {save.error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{(save.error as Error).message}</p>}
         <Field label="Arquivo" required error={errors.file}><Input type="file" onChange={(e) => setFile(e.target.files?.[0] ?? null)} /></Field>
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label="Data de emissão"><Input type="date" value={issue} onChange={(e) => setIssue(e.target.value)} /></Field>
-          <Field label="Nova validade" required={doc.expiry_date !== null} error={errors.expiry}><Input type="date" value={expiry} onChange={(e) => setExpiry(e.target.value)} /></Field>
+          <Field label={first ? 'Validade' : 'Nova validade'} required={doc.expiry_date !== null} error={errors.expiry}><Input type="date" value={expiry} onChange={(e) => setExpiry(e.target.value)} /></Field>
           <Field label="Número do documento"><Input value={number} onChange={(e) => setNumber(e.target.value)} placeholder={doc.document_number ?? ''} /></Field>
         </div>
         <Field label="Observações"><Textarea rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} /></Field>

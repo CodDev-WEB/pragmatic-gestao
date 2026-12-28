@@ -85,7 +85,7 @@ export default function DocumentDetailPage() {
           {canWrite && !d.archived_at && <>
             <Button variant="secondary" onClick={() => setEditing(true)}><Pencil className="h-4 w-4" /> Editar</Button>
             {!openTask && <Button variant="secondary" onClick={() => setTaskModal(true)}><ClipboardPlus className="h-4 w-4" /> Criar tarefa</Button>}
-            <Button onClick={() => setUploading(true)}><Upload className="h-4 w-4" /> Anexar nova versão</Button>
+            <Button onClick={() => setUploading(true)}><Upload className="h-4 w-4" /> {d.current_version_id ? 'Anexar nova versão' : 'Anexar arquivo'}</Button>
           </>}
         </div>
       </div>
@@ -108,7 +108,7 @@ export default function DocumentDetailPage() {
           <Card title="Histórico de versões" actions={<span className="text-xs text-slate-500">Nenhuma versão é sobrescrita</span>}>
             {fileError && <div className="mb-3"><ErrorBox error={fileError} /></div>}
             {versions.isLoading ? <Spinner /> : !versions.data?.length ? (
-              <p className="text-sm text-slate-500">Nenhum arquivo anexado. {canWrite && 'Use “Anexar nova versão”.'}</p>
+              <p className="text-sm text-slate-500">Nenhum arquivo anexado. {canWrite && 'Use “Anexar arquivo”.'}</p>
             ) : (
               <ul className="divide-y divide-slate-100">
                 {versions.data.map((v) => (

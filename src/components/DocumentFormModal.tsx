@@ -50,6 +50,8 @@ export function DocumentFormModal({ open, onClose, companyId, document, onSaved 
     status_override: document?.status_override ?? '',
   });
   const [file, setFile] = useState<File | null>(null);
+  // Se o cadastro deu certo e só o anexo falhou, a nova tentativa anexa a este mesmo documento (não duplica).
+  const [createdId, setCreatedId] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const set = (k: keyof typeof f, v: string | boolean) => setF((p) => ({ ...p, [k]: v }));
 
@@ -103,18 +105,21 @@ export function DocumentFormModal({ open, onClose, companyId, document, onSaved 
         }).eq('id', document!.id));
         return document!.id;
       }
-      const row = unwrap(await supabase.from('documents').insert({
-        ...payload, issue_date: f.issue_date || null, expiry_date: f.expiry_date || null,
-      }).select('id').single()) as { id: string };
+      let id = createdId;
+      if (!id) {
+        id = (unwrap(await supabase.from('documents').insert({
+          ...payload, issue_date: f.issue_date || null, expiry_date: f.expiry_date || null,
+        }).select('id').single()) as { id: string }).id;
+        setCreatedId(id);
+      }
       try {
-        const path = await uploadDocumentFile(f.company_id, row.id, file!);
-        await registerVersion({ documentId: row.id, storagePath: path, file: file!, issueDate: f.issue_date || null,
+        const path = await uploadDocumentFile(f.company_id, id, file!);
+        await registerVersion({ documentId: id, storagePath: path, file: file!, issueDate: f.issue_date || null,
           expiryDate: f.expiry_date || null, documentNumber: f.document_number || null });
       } catch (e) {
-        onSaved?.(row.id);
-        throw new Error(`Documento cadastrado, mas o arquivo não foi anexado: ${(e as Error).message} Anexe-o pela página do documento.`);
+        throw new Error(`O documento foi cadastrado, mas o arquivo não foi anexado: ${(e as Error).message} Corrija e clique em "Anexar arquivo" para tentar de novo.`);
       }
-      return row.id;
+      return id;
     },
     onSuccess: (id) => {
       qc.invalidateQueries({ queryKey: ['documents'] });
@@ -154,7 +159,7 @@ export function DocumentFormModal({ open, onClose, companyId, document, onSaved 
     <Modal open={open} onClose={onClose} size="xl" title={editing ? 'Editar documento' : 'Novo documento'}
       footer={<>
         <Button variant="secondary" onClick={onClose}>Cancelar</Button>
-        <Button form="doc-form" type="submit" loading={save.isPending}>{editing ? 'Salvar alterações' : 'Cadastrar documento'}</Button>
+        <Button form="doc-form" type="submit" loading={save.isPending}>{editing ? 'Salvar alterações' : createdId ? 'Anexar arquivo' : 'Cadastrar documento'}</Button>
       </>}>
       <form id="doc-form" onSubmit={submit} className="space-y-5">
         {save.error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{(save.error as Error).message}</p>}
